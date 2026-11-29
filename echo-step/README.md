@@ -1,37 +1,36 @@
 # Echo Step
 
-A minimalist 2D platformer build with JavaScript and the Canvas API. You control a tiny square that leaves behind an "echo" of its last few seconds of movement. The echo replays your path on a loop and you use it to solve each level.
+A classic-style 2D platformer built with JavaScript and the Canvas API. You control a tiny square that leaves behind an "echo" of its recorded movement. The echo replays your path on a loop, and you use it to solve each level.
 
-## HOW TO PLAY
+## How to play
 
 1. Move and jump to reach the exit of each level.
-2. Press the record key to capture a short run.
-3. your echo replays that run, so it can hold down pressure plates, keep doors open, or serve as a moving platform.
-4. Use your echo and yor curent self together to get through the door.
+2. Press **E** to start recording a run, and **E** again to stop.
+3. Your echo replays that run in a loop, so it can hold down pressure plates or serve as a platform.
+4. Use your echo and your current self together to get through the door.
 
 ## Controls
 
-|     KEY         |     ACTION      |
-| <- / -> or A / D|      MOVE       |
-| space / W       |      JUMP       |
-|      E          | replay echo     |
-|      R          |     restart     |
+| Key | Action |
+|-----|--------|
+| Left / Right (or A / D) | Move |
+| Space / Up (or W) | Jump |
+| E | Start / stop recording an echo |
+| R | Restart level |
 
 ## Features
 
 - Echo mechanic: your past self helps you solve puzzles
-- Pressure plates, doors and moving platforms
-- Spikes that reset the loop
-- 8-12 short levels with increasing difficulty
-- Minimalist visuals with a limited color palette
+- Pressure plates, doors and spikes
+- Echo works as a one-way platform
+- 4 short levels (easy to add more in `src/levels.js`)
+- Classic platformer look: sky, hills, grass blocks, wooden doors and a goal flag
 
 ## Getting started
 
-```bash
-git clone https://github.com/your-username/echo-step.git
-cd echo-step
-```
-Then open `index.html` in your browser, or run a local server:
+Open `index.html` in your browser. No build step or dependencies are needed.
+
+Or run a local server:
 
 ```bash
 npx serve .
@@ -44,28 +43,39 @@ echo-step/
 ├── index.html
 ├── style.css
 ├── src/
-│   ├── main.js        # game loop
-│   ├── player.js      # movement and input
+│   ├── main.js        # game loop and input
+│   ├── render.js      # all drawing (sky, tiles, characters, HUD)
+│   ├── player.js      # movement and physics
 │   ├── echo.js        # recording and playback
 │   ├── levels.js      # level data (tile grids)
 │   └── collision.js   # AABB collision helpers
 └── README.md
 ```
 
-## How it works
+The scripts are loaded in order from `index.html` (`levels`, `collision`, `player`, `echo`, `render`, `main`), because each file uses things defined in the ones before it.
 
-- The game loop runs with `requestAnimationFrame`.
-- While recording, the player's position is stored every frame in an array. The echo replays that array in a loop.
-- Collisions use simple AABB (rectangle vs rectangle) checks.
-- Levels are defined as 2D arrays of tiles.
+## Adding a level
+
+Add an object to the `LV` array in `src/levels.js`. Each level is 12 rows of exactly 20 characters:
+
+| Char | Meaning |
+|------|---------|
+| `#` | Wall |
+| `^` | Spikes |
+| `P` | Player start |
+| `p` | Pressure plate |
+| `D` | Door (opens when all plates are pressed) |
+| `E` | Exit |
+| `.` | Empty |
 
 ## Roadmap
 
-- [ ] Core movement and collisions
-- [ ] Echo recording and playback
-- [ ] Pressure plates and doors
-- [ ] Moving platforms and spikes
-- [ ] Levels 1-10
+- [x] Core movement and collisions
+- [x] Echo recording and playback
+- [x] Pressure plates and doors
+- [x] Spikes
+- [ ] Moving platforms
+- [ ] More levels (up to 10)
 - [ ] Sound and ambient music
 - [ ] Timer and "fewest recordings" score
 

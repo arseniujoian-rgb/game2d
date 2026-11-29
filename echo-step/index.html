@@ -1,17 +1,26 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Echo Step</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-  <header><h1>Echo Step</h1><span id="lvl"></span></header>
-  <canvas id="c" width="640" height="384"></canvas>
-  <p id="info"></p>
-  <p>Arrows or A/D move, Space or W jump, E record and stop, R restart level.</p>
+  <header>
+    <h1>Echo Step</h1>
+    <span id="lvl" class="badge"></span>
+  </header>
+
+  <div class="frame">
+    <canvas id="c" width="640" height="384"></canvas>
+  </div>
+
+  <p id="info" class="panel"></p>
+
+  <p class="keys">
+    <kbd>&larr;</kbd><kbd>&rarr;</kbd> or <kbd>A</kbd><kbd>D</kbd> move
+    <kbd>Space</kbd> jump
+    <kbd>E</kbd> record / stop
+    <kbd>R</kbd> restart
+  </p>
 </main>
 
 <!-- Order matters: each file uses things defined in the ones above it. -->
@@ -19,6 +28,7 @@
 <script src="src/collision.js"></script>
 <script src="src/player.js"></script>
 <script src="src/echo.js"></script>
+<script src="src/render.js"></script>
 <script src="src/main.js"></script>
 </body>
 </html>
