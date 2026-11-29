@@ -1,34 +1,45 @@
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Echo Step</title>
-<link rel="stylesheet" href="style.css">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Echo Step</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-  <header>
-    <h1>Echo Step</h1>
-    <span id="lvl" class="badge"></span>
-  </header>
+  <main>
+    <header>
+      <h1>Echo Step</h1>
+      <span id="lvl"></span>
+    </header>
 
-  <div class="frame">
-    <canvas id="c" width="640" height="384"></canvas>
-  </div>
+    <div class="stage">
+      <canvas id="c" width="320" height="192"></canvas>
+      <div id="end" hidden>
+        <b>You did it!</b>
+        <span>Every level is cleared. Press R to play again.</span>
+      </div>
+    </div>
 
-  <p id="info" class="panel"></p>
+    <p id="info" class="panel"></p>
 
-  <p class="keys">
-    <kbd>&larr;</kbd><kbd>&rarr;</kbd> or <kbd>A</kbd><kbd>D</kbd> move
-    <kbd>Space</kbd> jump
-    <kbd>E</kbd> record / stop
-    <kbd>R</kbd> restart
-  </p>
-</main>
+    <p class="keys">
+      <span><kbd>&larr;</kbd><kbd>&rarr;</kbd> move</span>
+      <span><kbd>Space</kbd> jump</span>
+      <span><kbd>E</kbd> record or stop</span>
+      <span><kbd>R</kbd> restart</span>
+    </p>
+  </main>
 
-<!-- Order matters: each file uses things defined in the ones above it. -->
-<script src="src/levels.js"></script>
-<script src="src/collision.js"></script>
-<script src="src/player.js"></script>
-<script src="src/echo.js"></script>
-<script src="src/render.js"></script>
-<script src="src/main.js"></script>
+  <!-- Ordinea contează: fiecare fișier folosește variabile/funcții din cele de deasupra -->
+  <script src="src/levels.js"></script>
+  <script src="src/collisions.js"></script>
+  <script src="src/player.js"></script>
+  <script src="src/echo.js"></script>
+  <script src="src/render.js"></script>
+  <script src="src/main.js"></script>
 </body>
 </html>
