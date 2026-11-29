@@ -1,6 +1,3 @@
-# game2d
+# Echo Step
 
-2D Game project for Hack Club.
-
-## Setup & Running
-- Open this folder in your code editor (e.g. VS Code).
+A minimalist 2D platformer build with JavaScript and the Canvas API. You control a tiny square that leaves behind an "echo
