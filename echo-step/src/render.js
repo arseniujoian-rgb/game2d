@@ -274,16 +274,17 @@ function cloud(scale) {
   });
 }
 
-function buildSky() {
+const MEADOW_BANDS = [[0, "#8fd0f5"], [30, "#a9d9f7"], [52, "#c3e0f8"], [74, "#dbe4fa"], [96, "#f0e3f5"], [118, "#fde2ee"], [140, "#ffe8e1"]];
+const HIGH_BANDS = [[0, "#5db4ee"], [28, "#7cc6f4"], [50, "#a2d8f8"], [72, "#cbe6fb"], [96, "#e9eefc"], [120, "#fbe9f3"], [146, "#ffe3dc"]];
+
+function buildSky(bands = MEADOW_BANDS, sx = 262, sy = 38) {
   return make(320, 192, (g) => {
-    const bands = [[0, "#8fd0f5"], [30, "#a9d9f7"], [52, "#c3e0f8"], [74, "#dbe4fa"], [96, "#f0e3f5"], [118, "#fde2ee"], [140, "#ffe8e1"]];
     bands.forEach(([y, c], i) => put(g, 0, y, c, 320, (i + 1 < bands.length ? bands[i + 1][0] : 192) - y));
     for (let i = 0; i < bands.length - 1; i++) {
       const b = bands[i + 1][0];
       for (let y = b - 2; y < b; y++) for (let x = 0; x < 320; x++) if ((x + y) % 2 === 0) put(g, x, y, bands[i + 1][1]);
     }
 
-    const sx = 262, sy = 38;
     for (let a = 0; a < 8; a++) {
       const dx = Math.round(Math.cos((a * Math.PI) / 4) * 19), dy = Math.round(Math.sin((a * Math.PI) / 4) * 19);
       put(g, sx + dx - 1, sy + dy - 1, "#ffe98a", 2, 2);
@@ -320,6 +321,159 @@ function buildHills() {
   });
 }
 
+
+// ---------- World 2: Glowing crystal caves ----------
+const tri = (x, p) => Math.abs(((x % p) / p) * 2 - 1);
+
+function caveRock(v) {
+  return make(16, 16, (g) => {
+    const r = rng(v * 613 + 5);
+    put(g, 0, 0, "#4b3b6e", 16, 16);
+    for (let i = 0; i < 14; i++) put(g, (r() * 16) | 0, (r() * 16) | 0, "#3d2f5c");
+    for (let i = 0; i < 9; i++) put(g, (r() * 16) | 0, (r() * 16) | 0, "#5e4c86");
+    const glints = ["#9fe9ff", "#ffb3e6", "#b8ffe0"];
+    if (v % 2 === 0) put(g, 2 + ((r() * 12) | 0), 5 + ((r() * 9) | 0), glints[(r() * 3) | 0]);
+  });
+}
+
+function caveTop(v) {
+  return make(16, 16, (g) => {
+    for (let x = 0; x < 16; x++) {
+      const m = (x + v * 3) % 5;
+      const hgt = 4 + (m === 1 || m === 3 ? 1 : 0);
+      for (let y = 0; y < hgt; y++) {
+        put(g, x, y, y === 0 ? "#c9fff1" : y < 3 ? "#6fe3c6" : y < hgt - 1 ? "#3fb3a4" : "#2b7f86");
+      }
+    }
+    put(g, 3 + v, 1, "#ffffff");
+    put(g, 12 - v, 2, "#ffc2ef");
+  });
+}
+
+function caveTeeth(v) {
+  return make(16, 7, (g) => {
+    for (let k = 0; k < 2; k++) {
+      const cx = 3 + k * 8 + (v % 2);
+      for (let y = 0; y < 6; y++) {
+        const w = Math.max(0, 3 - Math.floor(y / 2));
+        for (let x = -w; x <= w; x++) put(g, cx + x, y, x === -w ? "#6a5598" : "#4b3b6e");
+      }
+    }
+    if (v === 0) put(g, 3, 6, "#9fe9ff");
+  });
+}
+
+const CRYSTAL = ["...l...", "..lcl..", "..lcc..", ".lcccd.", ".lccdd.", "lcccddd"];
+const crystal = (l, c, d) => fromRows(CRYSTAL, { l, c, d });
+const glowShroom = () => fromRows(MUSHROOM, { r: "#6fa8ff", w: "#e6f0ff", c: "#cfc6f5" });
+
+function buildCaveSky() {
+  return make(320, 192, (g) => {
+    const bands = [[0, "#150f29"], [30, "#1b1434"], [58, "#231a44"], [86, "#2b2054"], [114, "#352761"], [142, "#402f6d"]];
+    bands.forEach(([y, c], i) => put(g, 0, y, c, 320, (i + 1 < bands.length ? bands[i + 1][0] : 192) - y));
+    for (let i = 0; i < bands.length - 1; i++) {
+      const b = bands[i + 1][0];
+      for (let y = b - 2; y < b; y++) for (let x = 0; x < 320; x++) if ((x + y) % 2 === 0) put(g, x, y, bands[i + 1][1]);
+    }
+    // two soft light shafts
+    for (const x0 of [60, 190]) {
+      for (let y = 0; y < 150; y++) {
+        const x = Math.round(x0 + y * 0.35);
+        put(g, x, y, "rgba(255,225,255,0.07)", 14, 1);
+        put(g, x + 4, y, "rgba(255,225,255,0.05)", 6, 1);
+      }
+    }
+  });
+}
+
+function buildCaveFar() {
+  return make(640, 192, (g) => {
+    const r = rng(21);
+    for (let x = 0; x < 640; x++) {
+      const topLen = 8 + Math.round(24 * Math.pow(tri(x + 11, 64), 1.5));
+      put(g, x, 0, "#241a42", 1, topLen);
+      const botH = 10 + Math.round(20 * Math.pow(tri(x + 30, 80), 1.6));
+      put(g, x, 192 - botH, "#241a42", 1, botH);
+    }
+    for (let x = 0; x < 640; x++) {
+      const topLen = 4 + Math.round(16 * Math.pow(tri(x + 40, 40), 1.4));
+      put(g, x, 0, "#1a1231", 1, topLen);
+      const botH = 5 + Math.round(14 * Math.pow(tri(x + 5, 53.333), 1.3));
+      put(g, x, 192 - botH, "#1a1231", 1, botH);
+    }
+    // faraway glowing crystals (repeat every 320px so the loop is seamless)
+    const cols = ["#7fe3f5", "#ff9fe0", "#b8ffe0"];
+    for (let i = 0; i < 14; i++) {
+      const x = (r() * 320) | 0, y = 60 + ((r() * 100) | 0), c = cols[i % 3];
+      for (const k of [0, 320]) {
+        put(g, x + k, y, c, 1, 3);
+        put(g, x + k - 1, y + 1, c);
+        put(g, x + k + 1, y + 1, c);
+      }
+    }
+  });
+}
+
+// ---------- World 3: Sky battlements ----------
+function skyStone(v) {
+  return make(16, 16, (g) => {
+    const r = rng(v * 311 + 9);
+    put(g, 0, 0, "#cfcae6", 16, 16);
+    put(g, 0, 7, "#aaa4cc", 16, 1);
+    put(g, 0, 15, "#aaa4cc", 16, 1);
+    put(g, (4 + v * 3) % 16, 0, "#aaa4cc", 1, 7);
+    put(g, (10 + v * 3) % 16, 8, "#aaa4cc", 1, 7);
+    for (let i = 0; i < 8; i++) put(g, (r() * 16) | 0, (r() * 16) | 0, "#e6e2f6");
+    for (let i = 0; i < 5; i++) put(g, (r() * 16) | 0, (r() * 16) | 0, "#bab5d8");
+    if (v === 1) put(g, 5, 11, "#ffc2d6");
+    if (v === 2) put(g, 11, 3, "#b8f0d0");
+  });
+}
+
+function skyTop(v) {
+  return make(16, 16, (g) => {
+    put(g, 0, 0, "#fbfaff", 16, 2);
+    put(g, 0, 2, "#e1ddf3", 16, 2);
+    put(g, 0, 4, "#8f88bb", 16, 1);
+    for (let x = 0; x < 16; x += 4) put(g, x + (v % 2), 0, "#ffffff", 2, 1);
+    put(g, 6 + v, 3, "#ffc2d6");
+  });
+}
+
+const FLAG = ["pp..", "ppp.", "pp..", "b...", "b...", "b...", "b...", "b..."];
+const flag = () => fromRows(FLAG, { p: "#ff8fab", b: "#8c542e" });
+
+function buildSkyFar() {
+  return make(640, 192, (g) => {
+    const tower = (x, w, h, base, body, shade) => {
+      put(g, x, base - h, body, w, h);
+      put(g, x + w - 2, base - h, shade, 2, h);
+      for (let k = 0; k < w; k += 4) put(g, x + k, base - h - 3, body, 2, 3);
+      put(g, x + (w >> 1) - 1, base - h + 6, shade, 2, 4);
+      put(g, x + (w >> 1), base - h - 9, "#e0a8c8", 1, 6);
+      put(g, x + (w >> 1) + 1, base - h - 9, "#ffb3cf", 3, 2);
+    };
+    for (const k of [0, 320]) {
+      tower(30 + k, 14, 40, 156, "#d3cdef", "#bfb8e4");
+      tower(52 + k, 10, 28, 156, "#d3cdef", "#bfb8e4");
+      tower(150 + k, 18, 52, 156, "#d3cdef", "#bfb8e4");
+      tower(176 + k, 10, 30, 156, "#d3cdef", "#bfb8e4");
+      tower(250 + k, 12, 36, 156, "#d3cdef", "#bfb8e4");
+    }
+    // cloud sea
+    const r = rng(33);
+    for (let i = 0; i < 26; i++) {
+      const x = (i * 13 + ((r() * 9) | 0)) % 320, y = 150 + ((r() * 10) | 0), rad = 9 + ((r() * 6) | 0);
+      for (const k of [0, 320]) disc(g, x + k, y + 2, rad, "#e2e8fb");
+    }
+    for (let i = 0; i < 26; i++) {
+      const x = (i * 13 + 6) % 320, y = 160 + ((r() * 10) | 0), rad = 10 + ((r() * 6) | 0);
+      for (const k of [0, 320]) disc(g, x + k, y, rad, "#ffffff");
+    }
+    put(g, 0, 176, "#ffffff", 640, 16);
+  });
+}
+
 const SPR = {
   hero: fromRows(HERO_ROWS, HERO_PAL),
   heroBlink: fromRows(BLINK_ROWS, HERO_PAL),
@@ -345,6 +499,18 @@ const SPR = {
   clouds: [cloud(1), cloud(1.3), cloud(0.8)],
   sky: buildSky(),
   hills: buildHills(),
+  rock: [0, 1, 2, 3].map(caveRock),
+  caveTop: [0, 1, 2].map(caveTop),
+  teeth: [0, 1].map(caveTeeth),
+  crystals: [crystal("#e8ffff", "#7fe3f5", "#3a9bc0"), crystal("#ffe8fa", "#ff9fe0", "#c05aa8")],
+  glowShroom: glowShroom(),
+  caveSky: buildCaveSky(),
+  caveFar: buildCaveFar(),
+  marble: [0, 1, 2, 3].map(skyStone),
+  marbleTop: [0, 1].map(skyTop),
+  flag: flag(),
+  highSky: buildSky(HIGH_BANDS, 70, 40),
+  skyFar: buildSkyFar(),
 };
 
 // ==========================================
@@ -387,6 +553,94 @@ const CLOUDS = [
   { s: SPR.clouds[0], x: 100, y: 100, v: 2 },
 ];
 const SPARKLES = [[44, 16], [120, 30], [200, 14], [300, 70], [18, 70], [150, 80]];
+
+const SKY_CLOUDS = [
+  { s: SPR.clouds[1], x: 20, y: 18, v: 5 },
+  { s: SPR.clouds[0], x: 140, y: 40, v: 7 },
+  { s: SPR.clouds[2], x: 250, y: 70, v: 4 },
+  { s: SPR.clouds[1], x: 90, y: 96, v: 6 },
+  { s: SPR.clouds[0], x: 300, y: 120, v: 8 },
+];
+const CAVE_GLOW = ["#9fe9ff", "#ffb3e6", "#b8ffe0"];
+
+const themeOf = () => LV[li].theme || "meadow";
+
+function drawBackdrop(theme, camAx, t) {
+  if (theme === "cave") {
+    ctx.drawImage(SPR.caveSky, 0, 0, 640, 384);
+    const shift = (camAx * 0.25) % 320;
+    ctx.drawImage(SPR.caveFar, -Math.round(shift * 2), 0, 1280, 384);
+    SPARKLES.forEach(([x, y], i) => {
+      const bob = calm ? 0 : Math.sin(t / 900 + i * 2.3) * 3;
+      ctx.globalAlpha = 0.25 + 0.75 * ((Math.sin(t / 500 + i * 1.7) + 1) / 2);
+      A(x, y + bob, 2, 2, CAVE_GLOW[i % 3]);
+    });
+    ctx.globalAlpha = 1;
+    return;
+  }
+  if (theme === "sky") {
+    ctx.drawImage(SPR.highSky, 0, 0, 640, 384);
+    const shift = (camAx * 0.2) % 320;
+    ctx.drawImage(SPR.skyFar, -Math.round(shift * 2), 0, 1280, 384);
+    SKY_CLOUDS.forEach((c) => {
+      const cx = (((c.x - camAx * 0.35 + (t * c.v) / 1000) % 400) + 400) % 400 - 60;
+      blit(c.s, cx, c.y);
+    });
+    return;
+  }
+  ctx.drawImage(SPR.sky, 0, 0, 640, 384);
+  const hillShift = (camAx * 0.3) % 320;
+  ctx.drawImage(SPR.hills, -Math.round(hillShift * 2), 0, 1280, 384);
+  CLOUDS.forEach((c) => {
+    const cx = (((c.x - camAx * 0.2 + (t * c.v) / 1000) % 400) + 400) % 400 - 60;
+    blit(c.s, cx, c.y);
+  });
+  SPARKLES.forEach(([x, y], i) => {
+    ctx.globalAlpha = 0.2 + 0.8 * ((Math.sin(t / 450 + i * 1.9) + 1) / 2);
+    A(x, y - 1, 1, 3, "#ffffff");
+    A(x - 1, y, 3, 1, "#ffffff");
+  });
+  ctx.globalAlpha = 1;
+}
+
+// Draws a "#" tile in the style of the current world.
+function drawTerrain(theme, c, r, ax, ay) {
+  const above = ch(c, r - 1);
+  const open = r > 0 && above !== "#";
+  if (theme === "cave") {
+    blit(SPR.rock[(c * 7 + r * 13) % 4], ax, ay);
+    if (open) {
+      blit(SPR.caveTop[(c * 5 + r) % 3], ax, ay);
+      if (above === ".") {
+        const d = (c * 3 + r * 5) % 7;
+        if (d === 0) blit(SPR.crystals[0], ax + 4, ay - 6);
+        else if (d === 3) blit(SPR.crystals[1], ax + 5, ay - 6);
+        else if (d === 5) blit(SPR.glowShroom, ax + 5, ay - 5);
+      }
+    }
+    if (r <= 3 && ch(c, r + 1) === ".") blit(SPR.teeth[c % 2], ax, ay + 16);
+    return;
+  }
+  if (theme === "sky") {
+    blit(SPR.marble[(c * 7 + r * 13) % 4], ax, ay);
+    if (open) {
+      blit(SPR.marbleTop[(c + r) % 2], ax, ay);
+      if (above === "." && (c * 3 + r * 5) % 9 === 0) blit(SPR.flag, ax + 6, ay - 8);
+    }
+    return;
+  }
+  blit(SPR.dirt[(c * 7 + r * 13) % 4], ax, ay);
+  if (open) {
+    blit(SPR.grass[(c * 5 + r) % 3], ax, ay);
+    if (above === ".") {
+      const d = (c * 3 + r * 5) % 7;
+      if (d === 0) blit(SPR.flowers[0], ax + 4, ay - 6);
+      else if (d === 2) blit(SPR.flowers[1], ax + 9, ay - 6);
+      else if (d === 4) blit(SPR.mushroom, ax + 5, ay - 5);
+      else if (d === 5) blit(SPR.flowers[2], ax + 6, ay - 6);
+    }
+  }
+}
 
 function drawChar(spr, x, y, dir, camAx) {
   const ax = x / 2 - camAx;
@@ -553,20 +807,8 @@ function render(alpha = 1) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.imageSmoothingEnabled = false;
 
-  ctx.drawImage(SPR.sky, 0, 0, 640, 384);
-  const hillShift = (camAx * 0.3) % 320;
-  ctx.drawImage(SPR.hills, -Math.round(hillShift * 2), 0, 1280, 384);
-
-  CLOUDS.forEach((c) => {
-    const cx = (((c.x - camAx * 0.2 + (t * c.v) / 1000) % 400) + 400) % 400 - 60;
-    blit(c.s, cx, c.y);
-  });
-  SPARKLES.forEach(([x, y], i) => {
-    ctx.globalAlpha = 0.2 + 0.8 * ((Math.sin(t / 450 + i * 1.9) + 1) / 2);
-    A(x, y - 1, 1, 3, "#ffffff");
-    A(x - 1, y, 3, 1, "#ffffff");
-  });
-  ctx.globalAlpha = 1;
+  const theme = themeOf();
+  drawBackdrop(theme, camAx, t);
 
   const cStart = Math.max(0, Math.floor(renderCamX / T) - 2);
   const cEnd = Math.min(W - 1, Math.ceil((renderCamX + 640) / T) + 2);
@@ -578,17 +820,7 @@ function render(alpha = 1) {
       const ay = r * 16;
 
       if (tile === "#") {
-        blit(SPR.dirt[(c * 7 + r * 13) % 4], ax, ay);
-        if (ch(c, r - 1) !== "#") {
-          blit(SPR.grass[(c * 5 + r) % 3], ax, ay);
-          if (ch(c, r - 1) === ".") {
-            const d = (c * 3 + r * 5) % 7;
-            if (d === 0) blit(SPR.flowers[0], ax + 4, ay - 6);
-            else if (d === 2) blit(SPR.flowers[1], ax + 9, ay - 6);
-            else if (d === 4) blit(SPR.mushroom, ax + 5, ay - 5);
-            else if (d === 5) blit(SPR.flowers[2], ax + 6, ay - 6);
-          }
-        }
+        drawTerrain(theme, c, r, ax, ay);
       } else if (tile === "B") {
         blit(SPR.brick, ax, ay);
       } else if (tile === "?") {
@@ -632,6 +864,15 @@ function render(alpha = 1) {
   if (rec && (!enteringHouse || enteringHouse <= 0)) {
     ring(a.ax - 2, a.ay - 2, 15, 15, "#ff8fab");
     if (Math.floor(t / 300) % 2 === 0) A(a.ax + 4, a.ay - 8, 3, 3, "#ff5c7a");
+  }
+
+  if (theme === "cave") {
+    const lx = px - renderCamX + 11, ly = py + 11;
+    const glow = ctx.createRadialGradient(lx, ly, 90, lx, ly, 380);
+    glow.addColorStop(0, "rgba(12,6,30,0)");
+    glow.addColorStop(1, "rgba(12,6,30,0.55)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 640, 384);
   }
 
   updateHud();

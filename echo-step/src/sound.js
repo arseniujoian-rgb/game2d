@@ -139,7 +139,7 @@ const SFX = (() => {
       tone(783.99, 0.12, "triangle", 0.11, null, 0.20);
       tone(1046.50, 0.32, "triangle", 0.12, null, 0.30);
     },
-    // Grand fanfare after beating all 15 levels
+    // Grand fanfare after beating every level
     victory() {
       const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
       notes.forEach((n, i) => {

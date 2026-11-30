@@ -23,6 +23,13 @@
 
     <div class="stage">
       <canvas id="c" width="640" height="384"></canvas>
+      <div id="loading" role="status" aria-live="polite">
+        <canvas id="load-bunny" width="11" height="13" aria-hidden="true"></canvas>
+        <b>Echo Step</b>
+        <div class="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="load-fill"></i></div>
+        <span id="load-msg">Loading…</span>
+        <span id="load-tip"></span>
+      </div>
       <div id="end" hidden>
         <b>You did it!</b>
         <span>Every level is cleared. Press R to play again.</span>
@@ -49,6 +56,7 @@
   <script src="src/echo.js"></script>
   <script src="src/enemies.js"></script>
   <script src="src/render.js"></script>
+  <script src="src/loading.js"></script>
   <script src="src/main.js"></script>
 </body>
 </html>

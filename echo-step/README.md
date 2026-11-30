@@ -6,7 +6,7 @@ A pastel-medieval 2D puzzle-platformer built from scratch in vanilla JavaScript 
 
 ## How to Play
 
-1. Run and jump across **15 scrolling levels** (`1-1` through `3-5`) to reach the **Cat House** (`+250 pts`).
+1. Run and jump across **12 scrolling levels** (`1-1` through `3-4`) to reach the **Cat House** (`+250 pts`).
 2. Press **E** anywhere to place a glowing anchor marker and start recording up to 10 seconds of movement.
 3. Press **E** again to warp back to your anchor while your blue **echo** replays your recorded path in a continuous loop.
 4. Combine your echo and your current self to hold pressure plates, open castle doors, and boost across high walls or wide chasms.
@@ -26,13 +26,14 @@ A pastel-medieval 2D puzzle-platformer built from scratch in vanilla JavaScript 
 - **In-Place Echo Mechanic:** Start recording from any spot, freeze mid-air boosts, or drop onto switches and warp back instantly.
 - **Original Pastel-Medieval Pixel Art:** Procedurally rendered sprites on a `320×192` pixel canvas (clean integer scaling) featuring oak & wrought-iron blocks, carved stone pillars, treasure chests, and a timber-framed Cat House with an animated kitty.
 - **Stompable Enemies & Combos:** Bounce on patrolling *Clockwork Soot-Puffs* to defeat them and chain mid-air stomps for bonus points.
-- **15 Handcrafted Scrolling Levels:** Progressive stages across 3 worlds (`Castle Meadow`, `Sky Battlements`, and `Royal Cat Keep`).
+- **12 Handcrafted Scrolling Levels:** Progressive stages across 3 worlds: `Castle Meadow` (1-1 to 1-4), glowing `Crystal Caves` (2-1 to 2-4, with a lantern-lit vignette), and the `Sky Battlements` (3-1 to 3-4, bottomless drops over a cloud sea).
+- **Loading Screen:** A pixel-art loading screen with a progress bar and tips; press any key or click to start (this also unlocks the audio).
 - **HUD Score & Speedrun Timer:** Live `MM:SS` timer per level and cumulative run time on the completion screen.
 - **Zero Dependencies:** Pure HTML, CSS, and modular ES6 JavaScript—no frameworks or build tools required.
 
 ## Getting Started
 
-Open `echo-step/index.html` directly in your browser, or run a local development server from inside the `echo-step/` directory:
+Open `index.html` directly in your browser, or run a local development server from inside the `echo-step/` directory:
 
 ```bash
 npx serve .

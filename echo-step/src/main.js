@@ -108,6 +108,13 @@ function update() {
 // ---- Input ----
 addEventListener("keydown", (e) => {
   const k = e.code;
+  // Loading screen: any normal key starts the game, nothing else is handled yet
+  if (!started) {
+    if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(k) || k === "Tab") return;
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(k)) e.preventDefault();
+    if (!e.repeat) startGame();
+    return;
+  }
   if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(k)) e.preventDefault();
   if (k === "ArrowLeft" || k === "KeyA") keys.left = true;
   if (k === "ArrowRight" || k === "KeyD") keys.right = true;
@@ -145,6 +152,7 @@ function loop(t) {
   // Snap tiny 60Hz vsync jitter so 60fps screens never skip or double-step a frame
   if (Math.abs(dt - STEP) < 1.5) dt = STEP;
   acc += dt;
+  if (!started) acc = 0; // game is paused behind the loading screen
   while (acc >= STEP) {
     update();
     acc -= STEP;
