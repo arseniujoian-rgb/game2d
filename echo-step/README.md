@@ -1,39 +1,40 @@
 # Echo Step
 
-A pastel-medieval 2D puzzle-platformer built from scratch in vanilla JavaScript and the HTML5 Canvas API. Record up to 10 seconds of movement right where you stand, snap back to your glowing anchor, and cooperate with your looping **echo** to solve platforming puzzles, stomp clockwork enemies, open treasure chests, and reach the **Cat House** at the end of every stage.
+A small pastel-medieval puzzle-platformer written in plain JavaScript and the HTML5 Canvas API. You can record up to 10 seconds of movement where you stand, snap back to your anchor, and let your looping echo help you get through each level to the Cat House.
 
-> **Live Demo:** Once GitHub Pages is enabled for this repository, the game is playable at `https://arseniujoian-rgb.github.io/game2d/echo-step/`.
+Live demo, once GitHub Pages is enabled for this repository: https://arseniujoian-rgb.github.io/game2d/echo-step/
 
-## How to Play
+## How to play
 
-1. Run and jump across **12 scrolling levels** (`1-1` through `3-4`) to reach the **Cat House** (`+250 pts`).
-2. Press **E** anywhere to place a glowing anchor marker and start recording up to 10 seconds of movement.
-3. Press **E** again to warp back to your anchor while your blue **echo** replays your recorded path in a continuous loop.
-4. Combine your echo and your current self to hold pressure plates, open castle doors, and boost across high walls or wide chasms.
-5. Open **treasure chests** (`+50 pts`), stomp **clockwork soot-puffs** (`+100 pts`, with aerial combo multipliers `+200`, `+300`...), and race against the **`MM:SS` speedrun timer**.
+1. Run and jump through 12 scrolling levels (1-1 to 3-4) and reach the Cat House for 250 points.
+2. Press E to drop an anchor and start recording.
+3. Press E again to warp back to the anchor. Your echo replays what you recorded, in a loop.
+4. Use the echo and yourself together to hold pressure plates, open gates, and cross high walls or wide gaps.
+5. Open treasure chests for 50 points, stomp soot-puffs for 100 (200, 300 and so on for combos in the air), and try to beat your time.
 
 ## Controls
 
 | Key | Action |
 |-----|--------|
-| `←` / `→` or `A` / `D` | Move left / right |
-| `Space` / `↑` or `W` | Jump (variable height + coyote time & jump buffer) |
-| `E` | Start recording at current spot / stop & snap back to anchor |
-| `R` | Restart current level (or full run after clearing all levels) |
+| Left / Right or A / D | Move |
+| Space, Up or W | Jump (variable height, with coyote time and jump buffer) |
+| E | Start recording, or stop and snap back to the anchor |
+| R | Restart the level (or the whole run after finishing) |
+| M | Mute |
+
+## Worlds
+
+- 1-1 to 1-4, Castle Meadow: grass, oak blocks and stone pillars.
+- 2-1 to 2-4, Crystal Caves: dark caves with glowing crystals, lit around the player.
+- 3-1 to 3-4, Sky Battlements: marble ramparts over a sea of clouds, and a fall means starting over.
 
 ## Features
 
-- **In-Place Echo Mechanic:** Start recording from any spot, freeze mid-air boosts, or drop onto switches and warp back instantly.
-- **Original Pastel-Medieval Pixel Art:** Procedurally rendered sprites on a `320×192` pixel canvas (clean integer scaling) featuring oak & wrought-iron blocks, carved stone pillars, treasure chests, and a timber-framed Cat House with an animated kitty.
-- **Stompable Enemies & Combos:** Bounce on patrolling *Clockwork Soot-Puffs* to defeat them and chain mid-air stomps for bonus points.
-- **12 Handcrafted Scrolling Levels:** Progressive stages across 3 worlds: `Castle Meadow` (1-1 to 1-4), glowing `Crystal Caves` (2-1 to 2-4, with a lantern-lit vignette), and the `Sky Battlements` (3-1 to 3-4, bottomless drops over a cloud sea).
-- **Loading Screen:** A pixel-art loading screen with a progress bar and tips; press any key or click to start (this also unlocks the audio).
-- **HUD Score & Speedrun Timer:** Live `MM:SS` timer per level and cumulative run time on the completion screen.
-- **Zero Dependencies:** Pure HTML, CSS, and modular ES6 JavaScript—no frameworks or build tools required.
+- Echo mechanic that records from any spot.
+- Pixel art drawn in code on a 320x192 canvas, scaled by whole numbers.
+- Patrolling clockwork soot-puffs you can stomp.
+- Loading screen with a progress bar. Press any key or click to start, which also starts the audio.
+- Score and a MM:SS timer per level, plus the total time at the end.
+- No dependencies and no build step.
 
-## Getting Started
-
-Open `index.html` directly in your browser, or run a local development server from inside the `echo-step/` directory:
-
-```bash
-npx serve .
+## Getting started
