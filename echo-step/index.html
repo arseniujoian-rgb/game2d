@@ -14,6 +14,7 @@
     <header>
       <h1>Echo Step</h1>
       <div class="hud-badges">
+        <button id="mute" type="button" aria-label="Toggle sound">🔊</button>
         <span id="timer">00:00</span>
         <span id="score">Score: 0</span>
         <span id="lvl"></span>
@@ -21,7 +22,7 @@
     </header>
 
     <div class="stage">
-      <canvas id="c" width="320" height="192"></canvas>
+      <canvas id="c" width="640" height="384"></canvas>
       <div id="end" hidden>
         <b>You did it!</b>
         <span>Every level is cleared. Press R to play again.</span>
@@ -37,9 +38,11 @@
       <span><kbd>Space</kbd> jump</span>
       <span><kbd>E</kbd> record or stop</span>
       <span><kbd>R</kbd> restart</span>
+      <span><kbd>M</kbd> mute</span>
     </p>
   </main>
 
+  <script src="src/sound.js"></script>
   <script src="src/levels.js"></script>
   <script src="src/collisions.js"></script>
   <script src="src/player.js"></script>

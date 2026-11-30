@@ -27,9 +27,11 @@ function load(i) {
   spawnEnemies(grid);
   respawn();
   camX = Math.max(0, Math.min(Math.max(0, W * T - 640), P.x + P.w / 2 - 250));
+  prevCamX = camX;
 }
 
 function die() {
+  SFX.die();
   cancelRec();
   levelScore = 0;
   levelFrames = 0;
@@ -47,15 +49,26 @@ function nextLevel() {
   levelFrames = 0;
   enteringHouse = 0;
   if (li + 1 < LV.length) load(li + 1);
-  else done = true;
+  else {
+    done = true;
+    SFX.victory();
+  }
 }
 
 function update() {
+  prevCamX = camX;
+  const maxCam = Math.max(0, W * T - 640);
+  const targetCam = Math.max(0, Math.min(maxCam, P.x + P.w / 2 - 250));
+  camX += (targetCam - camX) * 0.2;
+  if (Math.abs(targetCam - camX) < 0.05) camX = targetCam;
+
   if (done) return;
 
   // Walk smoothly into the Cat House doorway before advancing (timer stops here)
   if (enteringHouse > 0) {
     enteringHouse--;
+    P.prevX = P.x;
+    P.prevY = P.y;
     P.x += (houseTargetX - P.x) * 0.15;
     P.vx = 1;
     if (enteringHouse <= 0) nextLevel();
@@ -66,8 +79,10 @@ function update() {
 
   const eb = echoStep();
 
+  const wasOpen = doorsOpen;
   plates.forEach((p) => (p.on = ov(P, p.rect) || (eb && ov(eb, p.rect))));
   doorsOpen = plates.length > 0 && plates.every((p) => p.on);
+  if (doorsOpen && !wasOpen) SFX.door();
 
   if (hit(P.x, P.y, P.w, P.h)) return die();
 
@@ -84,6 +99,7 @@ function update() {
       enteringHouse = 50;
       houseTargetX = c * T + 5;
       levelScore += 250;
+      SFX.win();
       popups.push({ x: c * T + 16, y: r * T - 24, text: "+250", t: 45 });
     }
   });
@@ -101,6 +117,7 @@ addEventListener("keydown", (e) => {
   }
   if (e.repeat) return;
   if (k === "KeyE" && !done && enteringHouse === 0) rec ? stopRec() : startRec();
+  if (k === "KeyM") SFX.toggleMute();
   if (k === "KeyR") {
     if (done) {
       score = 0;
@@ -118,17 +135,21 @@ addEventListener("keyup", (e) => {
   if (k === "Space" || k === "ArrowUp" || k === "KeyW") keys.jump = false;
 });
 
-// ---- Game loop (fixed 60 updates per second) ----
+// ---- Game loop (fixed 60 Hz logic + smooth frame interpolation) ----
 load(0);
+const STEP = 1000 / 60;
 let last = performance.now(), acc = 0;
 function loop(t) {
-  acc += Math.min(t - last, 100);
+  let dt = Math.min(t - last, 100);
   last = t;
-  while (acc >= 1000 / 60) {
+  // Snap tiny 60Hz vsync jitter so 60fps screens never skip or double-step a frame
+  if (Math.abs(dt - STEP) < 1.5) dt = STEP;
+  acc += dt;
+  while (acc >= STEP) {
     update();
-    acc -= 1000 / 60;
+    acc -= STEP;
   }
-  render();
+  render(acc / STEP);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

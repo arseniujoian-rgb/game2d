@@ -1,11 +1,22 @@
 const GRAVITY = 0.5, SPEED = 3, JUMP = -9.6;
 
-let P;                       // the player: { x, y, w, h, vx, vy, on, coy }
+let P;                       // the player: { x, y, prevX, prevY, w, h, vx, vy, on, coy }
 let spawn = { x: 0, y: 0 };  // set by main.js when a level loads
 let jumpBuf = 0;             // frames left in which a jump press still counts
 
 function respawn() {
-  P = { x: spawn.x, y: spawn.y, w: 22, h: 22, vx: 0, vy: 0, on: false, coy: 0 };
+  P = {
+    x: spawn.x,
+    y: spawn.y,
+    prevX: spawn.x,
+    prevY: spawn.y,
+    w: 22,
+    h: 22,
+    vx: 0,
+    vy: 0,
+    on: false,
+    coy: 0,
+  };
   jumpBuf = 0;
 }
 
@@ -25,6 +36,9 @@ function movePlayerAxis(axis) {
 }
 
 function updatePlayer(keys, eb) {
+  P.prevX = P.x;
+  P.prevY = P.y;
+
   P.vx = ((keys.right ? 1 : 0) - (keys.left ? 1 : 0)) * SPEED;
 
   P.coy = P.on ? 6 : P.coy - 1;
@@ -32,6 +46,7 @@ function updatePlayer(keys, eb) {
     P.vy = JUMP;
     P.coy = 0;
     jumpBuf = 0;
+    SFX.jump();
   }
   jumpBuf--;
 

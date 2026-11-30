@@ -21,7 +21,8 @@ function tiles(b, fn) {
       fn(ch(c, r), c, r);
     }
   }
-} 
+}
+
 // Does the rectangle touch a solid tile (ground, oak block, chest, stone pillar, or closed door)?
 function hit(x, y, w, h) {
   let solid = false;
@@ -50,6 +51,7 @@ function checkChests(b) {
     if (t === "?" && !hitBlocks.has(key)) {
       hitBlocks.add(key);
       levelScore += 50;
+      SFX.chest();
       if (typeof popups !== "undefined") {
         popups.push({ x: c * T + T / 2, y: r * T - 4, text: "+50", t: 36 });
       }

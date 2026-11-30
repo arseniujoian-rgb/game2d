@@ -26,17 +26,20 @@ function echoLoopReset() {
 function startRec() {
   recOrigin = { x: P.x, y: P.y };
   rec = [{ x: P.x, y: P.y }];
+  SFX.recStart();
 }
 
 function stopRec() {
-  // Acceptă și înregistrări scurte (ex. sărituri rapide în aer)
   if (rec && rec.length > 5) {
     echo = { f: rec, i: 0 };
     recCount++;
+    SFX.recStop();
   }
   if (recOrigin) {
     P.x = recOrigin.x;
     P.y = recOrigin.y;
+    P.prevX = recOrigin.x;
+    P.prevY = recOrigin.y;
     P.vx = 0;
     P.vy = 0;
     P.on = false;

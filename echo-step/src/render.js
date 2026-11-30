@@ -364,6 +364,7 @@ const finalTimeEl = document.getElementById("final-time");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let facing = 1;
 let camX = 0;
+let prevCamX = 0;
 
 function formatTime(frames) {
   const totalSec = Math.floor(frames / 60);
@@ -372,8 +373,11 @@ function formatTime(frames) {
   return mins + ":" + secs;
 }
 
-const blit = (s, ax, ay) => ctx.drawImage(s, Math.round(ax) * 2, Math.round(ay) * 2, s.width * 2, s.height * 2);
-const A = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x) * 2, Math.round(y) * 2, w * 2, h * 2); };
+const blit = (s, ax, ay) => ctx.drawImage(s, Math.round(ax * 2), Math.round(ay * 2), s.width * 2, s.height * 2);
+const A = (x, y, w, h, c) => {
+  ctx.fillStyle = c;
+  ctx.fillRect(Math.round(x * 2), Math.round(y * 2), Math.round(w * 2), Math.round(h * 2));
+};
 const ring = (x, y, w, h, c) => { A(x, y, w, 1, c); A(x, y + h - 1, w, 1, c); A(x, y, 1, h, c); A(x + w - 1, y, 1, h, c); };
 
 const CLOUDS = [
@@ -385,11 +389,13 @@ const CLOUDS = [
 const SPARKLES = [[44, 16], [120, 30], [200, 14], [300, 70], [18, 70], [150, 80]];
 
 function drawChar(spr, x, y, dir, camAx) {
-  const ax = Math.round(x / 2) - camAx, ay = Math.round(y / 2) - 2;
-  if (dir > 0) blit(spr, ax, ay);
-  else {
+  const ax = x / 2 - camAx;
+  const ay = y / 2 - 2;
+  if (dir > 0) {
+    blit(spr, ax, ay);
+  } else {
     ctx.save();
-    ctx.translate((ax + 11) * 2, 0);
+    ctx.translate(Math.round((ax + 11) * 2), 0);
     ctx.scale(-1, 1);
     blit(spr, 0, ay);
     ctx.restore();
@@ -397,10 +403,12 @@ function drawChar(spr, x, y, dir, camAx) {
   return { ax, ay: ay + 2 };
 }
 
-function drawEnemies(t, camAx) {
+function drawEnemies(t, camAx, renderCamX, alpha) {
   enemies.forEach((m) => {
-    const ax = Math.round(m.x / 2) - camAx;
-    const ay = Math.round(m.y / 2);
+    const mx = m.prevX + (m.x - m.prevX) * alpha;
+    const my = m.prevY + (m.y - m.prevY) * alpha;
+    const ax = mx / 2 - camAx;
+    const ay = my / 2;
     if (ax < -20 || ax > 340) return;
     if (m.dead) {
       blit(SPR.enemySquish, ax, ay);
@@ -411,7 +419,7 @@ function drawEnemies(t, camAx) {
       blit(SPR.enemy, ax, ay);
     } else {
       ctx.save();
-      ctx.translate((ax + 11) * 2, 0);
+      ctx.translate(Math.round((ax + 11) * 2), 0);
       ctx.scale(-1, 1);
       blit(SPR.enemy, 0, ay);
       ctx.restore();
@@ -421,7 +429,7 @@ function drawEnemies(t, camAx) {
   ctx.font = 'bold 14px "Pixelify Sans", monospace';
   ctx.textAlign = "center";
   popups.forEach((p) => {
-    const px = Math.round(p.x - camX);
+    const px = Math.round(p.x - renderCamX);
     const py = Math.round(p.y);
     ctx.fillStyle = "#5a3550";
     ctx.fillText(p.text, px + 1, py + 1);
@@ -535,21 +543,19 @@ function updateHud() {
   }
 }
 
-function render() {
+function render(alpha = 1) {
   const t = calm ? 0 : performance.now();
   if (P.vx > 0) facing = 1; else if (P.vx < 0) facing = -1;
 
-  const maxCam = Math.max(0, W * T - 640);
-  const targetCam = Math.max(0, Math.min(maxCam, P.x + P.w / 2 - 250));
-  camX += (targetCam - camX) * 0.18;
-  const camAx = Math.round(camX / 2);
+  const renderCamX = prevCamX + (camX - prevCamX) * alpha;
+  const camAx = renderCamX / 2;
 
-  ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.imageSmoothingEnabled = false;
 
   ctx.drawImage(SPR.sky, 0, 0, 640, 384);
-  const hillShift = Math.round(camAx * 0.3) % 320;
-  ctx.drawImage(SPR.hills, -hillShift * 2, 0, 1280, 384);
+  const hillShift = (camAx * 0.3) % 320;
+  ctx.drawImage(SPR.hills, -Math.round(hillShift * 2), 0, 1280, 384);
 
   CLOUDS.forEach((c) => {
     const cx = (((c.x - camAx * 0.2 + (t * c.v) / 1000) % 400) + 400) % 400 - 60;
@@ -562,8 +568,8 @@ function render() {
   });
   ctx.globalAlpha = 1;
 
-  const cStart = Math.max(0, Math.floor(camX / T) - 2);
-  const cEnd = Math.min(W - 1, Math.ceil((camX + 640) / T) + 2);
+  const cStart = Math.max(0, Math.floor(renderCamX / T) - 2);
+  const cEnd = Math.min(W - 1, Math.ceil((renderCamX + 640) / T) + 2);
 
   for (let r = 0; r < H; r++) {
     for (let c = cStart; c <= cEnd; c++) {
@@ -602,12 +608,12 @@ function render() {
     }
   }
 
-  drawEnemies(t, camAx);
+  drawEnemies(t, camAx, renderCamX, alpha);
   if (echo) drawEcho(camAx);
 
   if (rec && recOrigin) {
-    const ox = Math.round(recOrigin.x / 2) - camAx;
-    const oy = Math.round(recOrigin.y / 2);
+    const ox = recOrigin.x / 2 - camAx;
+    const oy = recOrigin.y / 2;
     ctx.globalAlpha = 0.35;
     blit(SPR.echo, ox, oy - 2);
     ctx.globalAlpha = 1;
@@ -617,8 +623,10 @@ function render() {
   if (typeof enteringHouse !== "undefined" && enteringHouse > 0) {
     ctx.globalAlpha = Math.max(0, enteringHouse / 50);
   }
+  const px = P.prevX + (P.x - P.prevX) * alpha;
+  const py = P.prevY + (P.y - P.prevY) * alpha;
   const blink = !calm && t % 3400 < 140;
-  const a = drawChar(blink ? SPR.heroBlink : SPR.hero, P.x, P.y, facing, camAx);
+  const a = drawChar(blink ? SPR.heroBlink : SPR.hero, px, py, facing, camAx);
   ctx.globalAlpha = 1;
 
   if (rec && (!enteringHouse || enteringHouse <= 0)) {
