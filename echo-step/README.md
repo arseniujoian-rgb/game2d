@@ -1,85 +1,38 @@
 # Echo Step
 
-A classic-style 2D platformer built with JavaScript and the Canvas API. You control a tiny square that leaves behind an "echo" of its recorded movement. The echo replays your path on a loop, and you use it to solve each level.
+A pastel-medieval 2D puzzle-platformer built from scratch in vanilla JavaScript and the HTML5 Canvas API. Record up to 10 seconds of movement right where you stand, snap back to your glowing anchor, and cooperate with your looping **echo** to solve platforming puzzles, stomp clockwork enemies, open treasure chests, and reach the **Cat House** at the end of every stage.
 
-## How to play
+> **Live Demo:** Once GitHub Pages is enabled for this repository, the game is playable at `https://arseniujoian-rgb.github.io/game2d/echo-step/`.
 
-1. Move and jump to reach the exit of each level.
-2. Press **E** to start recording a run, and **E** again to stop.
-3. Your echo replays that run in a loop, so it can hold down pressure plates or serve as a platform.
-4. Use your echo and your current self together to get through the door.
+## How to Play
+
+1. Run and jump across **15 scrolling levels** (`1-1` through `3-5`) to reach the **Cat House** (`+250 pts`).
+2. Press **E** anywhere to place a glowing anchor marker and start recording up to 10 seconds of movement.
+3. Press **E** again to warp back to your anchor while your blue **echo** replays your recorded path in a continuous loop.
+4. Combine your echo and your current self to hold pressure plates, open castle doors, and boost across high walls or wide chasms.
+5. Open **treasure chests** (`+50 pts`), stomp **clockwork soot-puffs** (`+100 pts`, with aerial combo multipliers `+200`, `+300`...), and race against the **`MM:SS` speedrun timer**.
 
 ## Controls
 
 | Key | Action |
 |-----|--------|
-| Left / Right (or A / D) | Move |
-| Space / Up (or W) | Jump |
-| E | Start / stop recording an echo |
-| R | Restart level |
+| `←` / `→` or `A` / `D` | Move left / right |
+| `Space` / `↑` or `W` | Jump (variable height + coyote time & jump buffer) |
+| `E` | Start recording at current spot / stop & snap back to anchor |
+| `R` | Restart current level (or full run after clearing all levels) |
 
 ## Features
 
-- Echo mechanic: your past self helps you solve puzzles
-- Pressure plates, doors and spikes
-- Echo works as a one-way platform
-- 4 short levels (easy to add more in `src/levels.js`)
-- Classic platformer look: sky, hills, grass blocks, wooden doors and a goal flag
+- **In-Place Echo Mechanic:** Start recording from any spot, freeze mid-air boosts, or drop onto switches and warp back instantly.
+- **Original Pastel-Medieval Pixel Art:** Procedurally rendered sprites on a `320×192` pixel canvas (clean integer scaling) featuring oak & wrought-iron blocks, carved stone pillars, treasure chests, and a timber-framed Cat House with an animated kitty.
+- **Stompable Enemies & Combos:** Bounce on patrolling *Clockwork Soot-Puffs* to defeat them and chain mid-air stomps for bonus points.
+- **15 Handcrafted Scrolling Levels:** Progressive stages across 3 worlds (`Castle Meadow`, `Sky Battlements`, and `Royal Cat Keep`).
+- **HUD Score & Speedrun Timer:** Live `MM:SS` timer per level and cumulative run time on the completion screen.
+- **Zero Dependencies:** Pure HTML, CSS, and modular ES6 JavaScript—no frameworks or build tools required.
 
-## Getting started
+## Getting Started
 
-Open `index.html` in your browser. No build step or dependencies are needed.
-
-Or run a local server:
+Open `echo-step/index.html` directly in your browser, or run a local development server from inside the `echo-step/` directory:
 
 ```bash
 npx serve .
-```
-
-## Project structure
-
-```
-echo-step/
-├── index.html
-├── style.css
-├── src/
-│   ├── enemies.js     # all enemies
-│   ├── main.js        # game loop and input
-│   ├── render.js      # all drawing (sky, tiles, characters, HUD)
-│   ├── player.js      # movement and physics
-│   ├── echo.js        # recording and playback
-│   ├── levels.js      # level data (tile grids)
-│   └── collision.js   # AABB collision helpers
-└── README.md
-```
-
-The scripts are loaded in order from `index.html` (`enemies`,`levels`, `collision`, `player`, `echo`, `render`, `main`), because each file uses things defined in the ones before it.
-
-## Adding a level
-
-Add an object to the `LV` array in `src/levels.js`. Each level is 12 rows of exactly 20 characters:
-
-| Char | Meaning |
-|------|---------|
-| `#` | Wall |
-| `^` | Spikes |
-| `P` | Player start |
-| `p` | Pressure plate |
-| `D` | Door (opens when all plates are pressed) |
-| `E` | Exit |
-| `.` | Empty |
-
-## Roadmap
-
-- [x] Core movement and collisions
-- [x] Echo recording and playback
-- [x] Pressure plates and doors
-- [x] Spikes
-- [ ] Moving platforms
-- [ ] More levels (up to 10)
-- [ ] Sound and ambient music
-- [ ] Timer and "fewest recordings" score
-
-## License
-
-MIT
