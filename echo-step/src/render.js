@@ -121,13 +121,11 @@ function grass(v) {
 function medievalOakBlock() {
   return make(16, 16, (g) => {
     put(g, 0, 0, "#4a2c24", 16, 16);
-    // Warm oak planks
     put(g, 1, 1, "#c98550", 14, 14);
     put(g, 1, 1, "#e8a76a", 14, 2);
     put(g, 1, 5, "#a6683c", 14, 1);
     put(g, 1, 10, "#a6683c", 14, 1);
     put(g, 1, 13, "#8c542e", 14, 2);
-    // Wrought-iron side straps & brass rivets
     put(g, 1, 1, "#5c5866", 2, 14);
     put(g, 13, 1, "#5c5866", 2, 14);
     put(g, 2, 2, "#ffd24c", 1, 1);
@@ -141,16 +139,13 @@ function medievalOakBlock() {
 function treasureChest(opened) {
   return make(16, 16, (g) => {
     if (opened) {
-      // Open lid tilted back
       put(g, 1, 2, "#4a2c24", 14, 5);
       put(g, 2, 3, "#a6683c", 12, 3);
       put(g, 7, 3, "#f5b841", 2, 3);
-      // Glowing gold & gems inside
       put(g, 1, 7, "#4a2c24", 14, 9);
       put(g, 2, 7, "#ffe45e", 12, 2);
       put(g, 4, 6, "#fff9c2", 3, 2);
       put(g, 9, 6, "#ff6b8b", 2, 2);
-      // Lower wooden chest body
       put(g, 2, 9, "#c98550", 12, 6);
       put(g, 2, 9, "#5c5866", 2, 6);
       put(g, 12, 9, "#5c5866", 2, 6);
@@ -158,33 +153,26 @@ function treasureChest(opened) {
       return;
     }
 
-    // Closed medieval treasure chest resting on the block below (y = 4..15)
     put(g, 1, 4, "#4a2c24", 14, 12);
-    // Curved oak lid
     put(g, 2, 5, "#e8a76a", 12, 4);
     put(g, 3, 5, "#f7c892", 10, 1);
-    // Lower oak chest body
     put(g, 2, 10, "#c98550", 12, 5);
     put(g, 2, 14, "#8c542e", 12, 1);
-    // Iron edge bands & rivets
     put(g, 2, 5, "#5c5866", 2, 10);
     put(g, 12, 5, "#5c5866", 2, 10);
     put(g, 2, 9, "#4a2c24", 12, 1);
-    // Golden lock plate in center
     put(g, 6, 7, "#f5b841", 4, 4);
     put(g, 7, 8, "#fff4b8", 2, 1);
     put(g, 7, 9, "#4a2c24", 2, 2);
   });
 }
 
-// | = Medieval Castle Stone Blocks / Masonry Pillar (replaces pipes)
+// | = Medieval Castle Stone Blocks / Masonry Pillar
 function medievalStone(isTop) {
   return make(16, 16, (g) => {
-    // Dark stone outline & mortar
     put(g, 0, 0, "#4d4b59", 16, 16);
 
     if (isTop) {
-      // Carved stone battlement / capital top
       put(g, 1, 1, "#b8b5c4", 14, 4);
       put(g, 1, 1, "#dcd9e6", 14, 1);
       put(g, 7, 1, "#4d4b59", 1, 4);
@@ -196,14 +184,12 @@ function medievalStone(isTop) {
       put(g, 1, 5, "#4d4b59", 14, 1);
     }
 
-    // Middle ashlar stone course
     put(g, 1, 6, "#8e8b9e", 14, 4);
     put(g, 1, 6, "#b0adbd", 14, 1);
     put(g, 4, 6, "#4d4b59", 1, 4);
     put(g, 11, 6, "#4d4b59", 1, 4);
     put(g, 1, 10, "#4d4b59", 14, 1);
 
-    // Bottom stone course with subtle moss accents
     put(g, 1, 11, "#9e9bad", 14, 4);
     put(g, 1, 11, "#bdbac9", 14, 1);
     put(g, 8, 11, "#4d4b59", 1, 4);
@@ -370,12 +356,21 @@ const ctx = cv.getContext("2d");
 const infoEl = document.getElementById("info");
 const lvlEl = document.getElementById("lvl");
 const scoreEl = document.getElementById("score");
+const timerEl = document.getElementById("timer");
 const endEl = document.getElementById("end");
 const finalScoreEl = document.getElementById("final-score");
+const finalTimeEl = document.getElementById("final-time");
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let facing = 1;
 let camX = 0;
+
+function formatTime(frames) {
+  const totalSec = Math.floor(frames / 60);
+  const mins = String(Math.floor(totalSec / 60)).padStart(2, "0");
+  const secs = String(totalSec % 60).padStart(2, "0");
+  return mins + ":" + secs;
+}
 
 const blit = (s, ax, ay) => ctx.drawImage(s, Math.round(ax) * 2, Math.round(ay) * 2, s.width * 2, s.height * 2);
 const A = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x) * 2, Math.round(y) * 2, w * 2, h * 2); };
@@ -523,12 +518,16 @@ function drawEcho(camAx) {
 
 function updateHud() {
   const total = score + levelScore;
+  timerEl.textContent = formatTime(levelFrames);
   scoreEl.textContent = "Score: " + total;
   lvlEl.textContent = (li + 1) + "/" + LV.length + " " + LV[li].n;
   endEl.hidden = !done;
   if (done) {
     infoEl.textContent = "You reached every Cat House!";
     finalScoreEl.textContent = "Final Score: " + total;
+    finalTimeEl.textContent = "Total Time: " + formatTime(totalFrames);
+  } else if (enteringHouse > 0) {
+    infoEl.textContent = "Level cleared in " + formatTime(levelFrames) + "!";
   } else if (rec) {
     infoEl.textContent = "Recording " + (rec.length / 60).toFixed(1) + " s of " + MAXREC / 60 + " s. Press E to return & loop.";
   } else {

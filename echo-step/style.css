@@ -113,13 +113,19 @@ kbd {
   display: flex;
   gap: 10px;
   align-items: center;
-}   
+}
 
-#lvl, #score {
+#lvl, #score, #timer {
   padding: 2px 12px;
   background: var(--mint);
   border: 3px solid var(--plum);
   box-shadow: 3px 3px 0 var(--pink-soft);
+}
+
+#timer {
+  background: #e4f7ff;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 #score {
@@ -127,7 +133,7 @@ kbd {
   font-weight: 600;
 }
 
-#final-score {
+#final-score, #final-time {
   font-size: 22px;
   font-weight: 600;
   color: var(--plum);

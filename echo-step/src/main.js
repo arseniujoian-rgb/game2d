@@ -3,6 +3,8 @@ let plates = [];
 let done = false;
 let enteringHouse = 0;   // frames left while walking into the Cat House
 let houseTargetX = 0;
+let levelFrames = 0;     // frames elapsed in current level attempt (60 fps)
+let totalFrames = 0;     // accumulated frames across cleared levels
 const keys = {};
 
 function load(i) {
@@ -12,6 +14,7 @@ function load(i) {
   plates = [];
   doorsOpen = false;
   levelScore = 0;
+  levelFrames = 0;
   enteringHouse = 0;
   hitBlocks.clear();
   resetEcho();
@@ -29,6 +32,7 @@ function load(i) {
 function die() {
   cancelRec();
   levelScore = 0;
+  levelFrames = 0;
   enteringHouse = 0;
   hitBlocks.clear();
   spawnEnemies(grid);
@@ -38,7 +42,9 @@ function die() {
 function nextLevel() {
   cancelRec();
   score += levelScore;
+  totalFrames += levelFrames;
   levelScore = 0;
+  levelFrames = 0;
   enteringHouse = 0;
   if (li + 1 < LV.length) load(li + 1);
   else done = true;
@@ -47,7 +53,7 @@ function nextLevel() {
 function update() {
   if (done) return;
 
-  // Walk smoothly into the Cat House doorway before advancing
+  // Walk smoothly into the Cat House doorway before advancing (timer stops here)
   if (enteringHouse > 0) {
     enteringHouse--;
     P.x += (houseTargetX - P.x) * 0.15;
@@ -55,6 +61,8 @@ function update() {
     if (enteringHouse <= 0) nextLevel();
     return;
   }
+
+  levelFrames++;
 
   const eb = echoStep();
 
@@ -68,11 +76,9 @@ function update() {
   recordFrame();
   updateEnemies(prevY);
 
-  // Falling into a Mario pit kills the player (or resets the echo)
   if (P.y > H * T || onSpike(P)) return die();
   if (eb && (eb.y > H * T || onSpike(eb))) echoLoopReset();
 
-  // Check if player reached the Cat House entrance
   tiles(P, (t, c, r) => {
     if (t === "E" && ov(P, { x: c * T + 4, y: r * T + 4, w: T - 8, h: T - 8 })) {
       enteringHouse = 50;
@@ -96,7 +102,10 @@ addEventListener("keydown", (e) => {
   if (e.repeat) return;
   if (k === "KeyE" && !done && enteringHouse === 0) rec ? stopRec() : startRec();
   if (k === "KeyR") {
-    if (done) score = 0;
+    if (done) {
+      score = 0;
+      totalFrames = 0;
+    }
     load(done ? 0 : li);
     done = false;
   }

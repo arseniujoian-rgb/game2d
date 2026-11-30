@@ -21,8 +21,7 @@ function tiles(b, fn) {
       fn(ch(c, r), c, r);
     }
   }
-}
-
+} 
 // Does the rectangle touch a solid tile (ground, oak block, chest, stone pillar, or closed door)?
 function hit(x, y, w, h) {
   let solid = false;

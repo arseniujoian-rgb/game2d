@@ -14,6 +14,7 @@
     <header>
       <h1>Echo Step</h1>
       <div class="hud-badges">
+        <span id="timer">00:00</span>
         <span id="score">Score: 0</span>
         <span id="lvl"></span>
       </div>
@@ -25,9 +26,10 @@
         <b>You did it!</b>
         <span>Every level is cleared. Press R to play again.</span>
         <span id="final-score"></span>
+        <span id="final-time"></span>
       </div>
     </div>
- 
+
     <p id="info" class="panel"></p>
 
     <p class="keys">
@@ -36,8 +38,8 @@
       <span><kbd>E</kbd> record or stop</span>
       <span><kbd>R</kbd> restart</span>
     </p>
-  </main>  
- 
+  </main>
+
   <script src="src/levels.js"></script>
   <script src="src/collisions.js"></script>
   <script src="src/player.js"></script>
