@@ -1,5 +1,5 @@
 // ==========================================
-// 1. Pixel-art assets (SPR)
+// 1. Pixel-art assets (SPR) — Medieval Storybook Theme
 // ==========================================
 
 function rng(seed) {
@@ -21,14 +21,13 @@ function disc(g, cx, cy, r, c) {
   for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r + r * 0.4) put(g, cx + x, cy + y, c);
 }
 
-// Build a sprite from rows of characters. "." is transparent.
 function fromRows(map, pal) {
   return make(map[0].length, map.length, (g) =>
     map.forEach((row, y) => [...row].forEach((c, x) => { if (pal[c]) put(g, x, y, pal[c]); }))
   );
 }
 
-// ---------- Character: a round bunny with big eyes and pink cheeks ----------
+// ---------- Character: Round bunny with big eyes and pink cheeks ----------
 const HERO_ROWS = [
   ".oo.....oo.",
   ".opo...opo.",
@@ -49,7 +48,47 @@ const BLINK_ROWS = HERO_ROWS.map((r, i) => (i === 5 ? "obbbbbbbbbo" : r));
 const HERO_PAL = { o: "#5a3550", b: "#fff0d9", s: "#ffd0b0", p: "#ff9fb8", e: "#3d2340", w: "#ffffff", m: "#d65a7a" };
 const ECHO_PAL = { o: "#2f5f8f", b: "#e4f7ff", s: "#a9dcf5", p: "#9fe0ff", e: "#274a6e", w: "#ffffff", m: "#6aaad6" };
 
-// ---------- Terrain ----------
+// ---------- Enemy: Clockwork Soot-Puff with brass wind-up key ----------
+const ENEMY_ROWS = [
+  "....ggg....",
+  ".....g.....",
+  "..ooooooo..",
+  ".offfffffo.",
+  "ofwfffffwfo",
+  "ofyyfffyyfo",
+  "offffffpffo",
+  ".offfffffo.",
+  "..oo...oo..",
+  ".ooo...ooo.",
+];
+const ENEMY_SQUISH_ROWS = [
+  "...........",
+  "...........",
+  "...........",
+  "...........",
+  "....ggg....",
+  "..ooooooo..",
+  ".offfffffo.",
+  "ofyyfffyyfo",
+  "ooooooooooo",
+  "...........",
+];
+const ENEMY_PAL = { o: "#3b2236", f: "#63466b", w: "#9d7ca8", y: "#ffe45e", p: "#ff8fab", g: "#f5b841" };
+
+// ---------- Tiny sitting kitty next to the Cat House ----------
+const KITTY_ROWS = [
+  ".o....o.",
+  "opo..opo",
+  "okkkkkko",
+  "okekekko",
+  "okkpkkko",
+  ".okkkko.",
+  ".okkkko.",
+  ".oooooo.",
+];
+const KITTY_PAL = { o: "#5a3550", k: "#ffb86c", p: "#ff8fab", e: "#3d2340" };
+
+// ---------- Medieval Terrain & Architecture ----------
 function dirt(v) {
   return make(16, 16, (g) => {
     const r = rng(v * 977 + 11);
@@ -78,6 +117,101 @@ function grass(v) {
   });
 }
 
+// B = Medieval Oak & Wrought-Iron Reinforced Block
+function medievalOakBlock() {
+  return make(16, 16, (g) => {
+    put(g, 0, 0, "#4a2c24", 16, 16);
+    // Warm oak planks
+    put(g, 1, 1, "#c98550", 14, 14);
+    put(g, 1, 1, "#e8a76a", 14, 2);
+    put(g, 1, 5, "#a6683c", 14, 1);
+    put(g, 1, 10, "#a6683c", 14, 1);
+    put(g, 1, 13, "#8c542e", 14, 2);
+    // Wrought-iron side straps & brass rivets
+    put(g, 1, 1, "#5c5866", 2, 14);
+    put(g, 13, 1, "#5c5866", 2, 14);
+    put(g, 2, 2, "#ffd24c", 1, 1);
+    put(g, 13, 2, "#ffd24c", 1, 1);
+    put(g, 2, 13, "#ffd24c", 1, 1);
+    put(g, 13, 13, "#ffd24c", 1, 1);
+  });
+}
+
+// ? = Medieval Treasure Chest (always sits on a block)
+function treasureChest(opened) {
+  return make(16, 16, (g) => {
+    if (opened) {
+      // Open lid tilted back
+      put(g, 1, 2, "#4a2c24", 14, 5);
+      put(g, 2, 3, "#a6683c", 12, 3);
+      put(g, 7, 3, "#f5b841", 2, 3);
+      // Glowing gold & gems inside
+      put(g, 1, 7, "#4a2c24", 14, 9);
+      put(g, 2, 7, "#ffe45e", 12, 2);
+      put(g, 4, 6, "#fff9c2", 3, 2);
+      put(g, 9, 6, "#ff6b8b", 2, 2);
+      // Lower wooden chest body
+      put(g, 2, 9, "#c98550", 12, 6);
+      put(g, 2, 9, "#5c5866", 2, 6);
+      put(g, 12, 9, "#5c5866", 2, 6);
+      put(g, 7, 9, "#f5b841", 2, 2);
+      return;
+    }
+
+    // Closed medieval treasure chest resting on the block below (y = 4..15)
+    put(g, 1, 4, "#4a2c24", 14, 12);
+    // Curved oak lid
+    put(g, 2, 5, "#e8a76a", 12, 4);
+    put(g, 3, 5, "#f7c892", 10, 1);
+    // Lower oak chest body
+    put(g, 2, 10, "#c98550", 12, 5);
+    put(g, 2, 14, "#8c542e", 12, 1);
+    // Iron edge bands & rivets
+    put(g, 2, 5, "#5c5866", 2, 10);
+    put(g, 12, 5, "#5c5866", 2, 10);
+    put(g, 2, 9, "#4a2c24", 12, 1);
+    // Golden lock plate in center
+    put(g, 6, 7, "#f5b841", 4, 4);
+    put(g, 7, 8, "#fff4b8", 2, 1);
+    put(g, 7, 9, "#4a2c24", 2, 2);
+  });
+}
+
+// | = Medieval Castle Stone Blocks / Masonry Pillar (replaces pipes)
+function medievalStone(isTop) {
+  return make(16, 16, (g) => {
+    // Dark stone outline & mortar
+    put(g, 0, 0, "#4d4b59", 16, 16);
+
+    if (isTop) {
+      // Carved stone battlement / capital top
+      put(g, 1, 1, "#b8b5c4", 14, 4);
+      put(g, 1, 1, "#dcd9e6", 14, 1);
+      put(g, 7, 1, "#4d4b59", 1, 4);
+      put(g, 1, 5, "#6e6b7d", 14, 1);
+    } else {
+      put(g, 1, 0, "#9e9bad", 14, 5);
+      put(g, 1, 0, "#bdbac9", 14, 1);
+      put(g, 7, 0, "#4d4b59", 1, 5);
+      put(g, 1, 5, "#4d4b59", 14, 1);
+    }
+
+    // Middle ashlar stone course
+    put(g, 1, 6, "#8e8b9e", 14, 4);
+    put(g, 1, 6, "#b0adbd", 14, 1);
+    put(g, 4, 6, "#4d4b59", 1, 4);
+    put(g, 11, 6, "#4d4b59", 1, 4);
+    put(g, 1, 10, "#4d4b59", 14, 1);
+
+    // Bottom stone course with subtle moss accents
+    put(g, 1, 11, "#9e9bad", 14, 4);
+    put(g, 1, 11, "#bdbac9", 14, 1);
+    put(g, 8, 11, "#4d4b59", 1, 4);
+    put(g, 2, 11, "#7cc48b", 3, 1);
+    put(g, 10, 6, "#7cc48b", 2, 1);
+  });
+}
+
 function spikes() {
   return make(16, 16, (g) => {
     for (let k = 0; k < 2; k++) {
@@ -98,8 +232,8 @@ function spikes() {
 
 function plate(pressed) {
   return make(16, 16, (g) => {
-    put(g, 1, 13, "#f4dfc8", 14, 2);
-    put(g, 1, 15, "#5a3550", 14, 1);
+    put(g, 1, 13, "#9e9bad", 14, 2);
+    put(g, 1, 15, "#4d4b59", 14, 1);
     if (pressed) {
       put(g, 3, 12, "#5a3550", 10, 1);
       put(g, 4, 12, "#7be0a0", 8, 1);
@@ -118,19 +252,19 @@ function door(kind) {
   return make(16, 16, (g) => {
     if (kind === "open") {
       put(g, 4, 0, "rgba(184,240,208,0.3)", 8, 16);
-      put(g, 1, 0, "#a99cd9", 2, 16);
-      put(g, 13, 0, "#a99cd9", 2, 16);
+      put(g, 1, 0, "#5c5866", 2, 16);
+      put(g, 13, 0, "#5c5866", 2, 16);
       return;
     }
-    put(g, 1, 0, "#5a3550", 14, 16);
-    put(g, 2, 0, "#e8a76a", 12, 16);
-    put(g, 3, 0, "#f7c892", 1, 16);
-    put(g, 7, 0, "#c98550", 1, 16);
-    put(g, 11, 0, "#c98550", 1, 16);
+    put(g, 1, 0, "#4a2c24", 14, 16);
+    put(g, 2, 0, "#c98550", 12, 16);
+    put(g, 3, 0, "#e8a76a", 1, 16);
+    put(g, 7, 0, "#8c542e", 1, 16);
+    put(g, 11, 0, "#8c542e", 1, 16);
     for (const y of [2, 12]) {
-      put(g, 1, y, "#a99cd9", 14, 2);
-      put(g, 2, y, "#ffffff", 1, 1);
-      put(g, 13, y, "#ffffff", 1, 1);
+      put(g, 1, y, "#5c5866", 14, 2);
+      put(g, 2, y, "#ffd24c", 1, 1);
+      put(g, 13, y, "#ffd24c", 1, 1);
     }
     if (kind === "lock") {
       HEART.forEach((row, dy) => [...row].forEach((c, dx) => { if (c === "X") put(g, 6 + dx, 6 + dy, "#ff8fab"); }));
@@ -154,7 +288,7 @@ function cloud(scale) {
   });
 }
 
-function buildBackground() {
+function buildSky() {
   return make(320, 192, (g) => {
     const bands = [[0, "#8fd0f5"], [30, "#a9d9f7"], [52, "#c3e0f8"], [74, "#dbe4fa"], [96, "#f0e3f5"], [118, "#fde2ee"], [140, "#ffe8e1"]];
     bands.forEach(([y, c], i) => put(g, 0, y, c, 320, (i + 1 < bands.length ? bands[i + 1][0] : 192) - y));
@@ -175,20 +309,24 @@ function buildBackground() {
     [[-3, 2], [-2, 3], [-1, 3], [0, 3], [1, 3], [2, 3], [3, 2]].forEach(([dx, dy]) => put(g, sx + dx, sy + dy, "#c9893a"));
     put(g, sx - 8, sy + 1, "#ffb3c9", 3, 2);
     put(g, sx + 6, sy + 1, "#ffb3c9", 3, 2);
+  });
+}
 
-    const farY = (x) => Math.round(142 + Math.sin(x * 0.03) * 8 + Math.sin(x * 0.012 + 1) * 10);
-    const nearY = (x) => Math.round(158 + Math.sin(x * 0.045 + 2) * 6 + Math.sin(x * 0.02) * 8);
-    for (let x = 0; x < 320; x++) {
+function buildHills() {
+  return make(640, 192, (g) => {
+    const farY = (x) => Math.round(142 + Math.sin(x * (Math.PI * 2 / 320)) * 8 + Math.sin(x * (Math.PI * 2 / 640) + 1) * 10);
+    const nearY = (x) => Math.round(158 + Math.sin(x * (Math.PI * 4 / 320) + 2) * 6 + Math.sin(x * (Math.PI * 2 / 320)) * 8);
+    for (let x = 0; x < 640; x++) {
       put(g, x, farY(x), "#dcf7ea");
       put(g, x, farY(x) + 1, "#c4ecd8", 1, 192 - farY(x));
     }
-    for (let x = 0; x < 320; x++) {
+    for (let x = 0; x < 640; x++) {
       put(g, x, nearY(x), "#bdf0d2");
       put(g, x, nearY(x) + 1, "#9ee2bb", 1, 192 - nearY(x));
     }
     const r = rng(7);
-    for (let i = 0; i < 9; i++) {
-      const x = 10 + ((r() * 300) | 0), rad = 5 + ((r() * 3) | 0), base = nearY(x) + 2;
+    for (let i = 0; i < 16; i++) {
+      const x = 12 + ((r() * 610) | 0), rad = 5 + ((r() * 3) | 0), base = nearY(x) + 2;
       put(g, x - 1, base - 8, "#b98568", 2, 9);
       disc(g, x, base - 8 - rad + 1, rad, "#79d6a3");
       disc(g, x - 1, base - 8 - rad, Math.max(2, rad - 3), "#9fe6bd");
@@ -200,8 +338,16 @@ const SPR = {
   hero: fromRows(HERO_ROWS, HERO_PAL),
   heroBlink: fromRows(BLINK_ROWS, HERO_PAL),
   echo: fromRows(HERO_ROWS, ECHO_PAL),
+  enemy: fromRows(ENEMY_ROWS, ENEMY_PAL),
+  enemySquish: fromRows(ENEMY_SQUISH_ROWS, ENEMY_PAL),
+  kitty: fromRows(KITTY_ROWS, KITTY_PAL),
   dirt: [0, 1, 2, 3].map(dirt),
   grass: [0, 1, 2].map(grass),
+  brick: medievalOakBlock(),
+  mystery: treasureChest(false),
+  mysteryUsed: treasureChest(true),
+  pipeTop: medievalStone(true),
+  pipeBody: medievalStone(false),
   spikes: spikes(),
   plateUp: plate(false),
   plateDown: plate(true),
@@ -211,24 +357,28 @@ const SPR = {
   flowers: [flower("#ff8fab"), flower("#b8a4ff"), flower("#ffffff")],
   mushroom: mushroom(),
   clouds: [cloud(1), cloud(1.3), cloud(0.8)],
-  bg: buildBackground(),
+  sky: buildSky(),
+  hills: buildHills(),
 };
 
 // ==========================================
-// 2. Drawing & HUD
+// 2. Drawing, Scrolling Camera & Medieval Cat House
 // ==========================================
 
 const cv = document.getElementById("c");
 const ctx = cv.getContext("2d");
 const infoEl = document.getElementById("info");
 const lvlEl = document.getElementById("lvl");
+const scoreEl = document.getElementById("score");
 const endEl = document.getElementById("end");
+const finalScoreEl = document.getElementById("final-score");
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let facing = 1; // 1 = looking right, -1 = looking left
+let facing = 1;
+let camX = 0;
 
 const blit = (s, ax, ay) => ctx.drawImage(s, Math.round(ax) * 2, Math.round(ay) * 2, s.width * 2, s.height * 2);
-const A = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x * 2, y * 2, w * 2, h * 2); };
+const A = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x) * 2, Math.round(y) * 2, w * 2, h * 2); };
 const ring = (x, y, w, h, c) => { A(x, y, w, 1, c); A(x, y + h - 1, w, 1, c); A(x, y, 1, h, c); A(x + w - 1, y, 1, h, c); };
 
 const CLOUDS = [
@@ -239,8 +389,8 @@ const CLOUDS = [
 ];
 const SPARKLES = [[44, 16], [120, 30], [200, 14], [300, 70], [18, 70], [150, 80]];
 
-function drawChar(spr, x, y, dir) {
-  const ax = Math.round(x / 2), ay = Math.round(y / 2) - 2;
+function drawChar(spr, x, y, dir, camAx) {
+  const ax = Math.round(x / 2) - camAx, ay = Math.round(y / 2) - 2;
   if (dir > 0) blit(spr, ax, ay);
   else {
     ctx.save();
@@ -252,54 +402,160 @@ function drawChar(spr, x, y, dir) {
   return { ax, ay: ay + 2 };
 }
 
-function drawFlag(ax, ay, t) {
-  A(ax + 2, ay + 14, 8, 2, "#e8c9a8");
-  A(ax + 2, ay + 15, 8, 1, "#c9a583");
-  A(ax + 5, ay + 3, 2, 11, "#fff0d9");
-  A(ax + 6, ay + 3, 1, 11, "#d9c0a8");
-  A(ax + 5, ay, 2, 4, "#ffe45e");
-  A(ax + 4, ay + 1, 4, 2, "#ffe45e");
-  A(ax + 5, ay + 1, 1, 1, "#fff9c2");
-  for (let i = 0; i < 8; i++) {
-    const dy = Math.round(Math.sin(t / 220 + i * 0.7) * 1.2);
-    const h = 6 - Math.floor(i / 3);
-    A(ax + 7 + i, ay + 3 + dy, 1, h, "#ff8fab");
-    A(ax + 7 + i, ay + 3 + dy, 1, 1, "#ffc2d1");
-    A(ax + 7 + i, ay + 2 + dy + h, 1, 1, "#d9648a");
+function drawEnemies(t, camAx) {
+  enemies.forEach((m) => {
+    const ax = Math.round(m.x / 2) - camAx;
+    const ay = Math.round(m.y / 2);
+    if (ax < -20 || ax > 340) return;
+    if (m.dead) {
+      blit(SPR.enemySquish, ax, ay);
+      return;
+    }
+    const waddle = !calm && Math.floor(t / 160) % 2 === 0 ? 1 : -1;
+    if (waddle > 0) {
+      blit(SPR.enemy, ax, ay);
+    } else {
+      ctx.save();
+      ctx.translate((ax + 11) * 2, 0);
+      ctx.scale(-1, 1);
+      blit(SPR.enemy, 0, ay);
+      ctx.restore();
+    }
+  });
+
+  ctx.font = 'bold 14px "Pixelify Sans", monospace';
+  ctx.textAlign = "center";
+  popups.forEach((p) => {
+    const px = Math.round(p.x - camX);
+    const py = Math.round(p.y);
+    ctx.fillStyle = "#5a3550";
+    ctx.fillText(p.text, px + 1, py + 1);
+    ctx.fillStyle = "#ffe45e";
+    ctx.fillText(p.text, px, py);
+  });
+}
+
+// Medieval Timber-Framed Cat Cottage at the end of every level
+function drawCatHouse(ax, ay, t) {
+  const hx = ax - 14;
+  const hy = ay - 26;
+
+  // Stone chimney
+  A(hx + 31, hy + 2, 5, 11, "#4d4b59");
+  A(hx + 32, hy + 3, 3, 9, "#9e9bad");
+  A(hx + 30, hy + 1, 7, 2, "#4d4b59");
+
+  // Steep medieval shingle roof with cute cat ears
+  A(hx + 4, hy + 10, 36, 10, "#5a3550");
+  A(hx + 6, hy + 8, 32, 3, "#5a3550");
+  A(hx + 9, hy + 6, 26, 3, "#5a3550");
+  A(hx + 5, hy + 11, 34, 8, "#d9648a");
+  A(hx + 7, hy + 9, 30, 3, "#ff8fab");
+  A(hx + 10, hy + 7, 24, 2, "#ffb3c9");
+
+  // Left & Right Cat Ears on the roof
+  A(hx + 8, hy + 2, 6, 6, "#5a3550");
+  A(hx + 9, hy + 1, 4, 2, "#5a3550");
+  A(hx + 9, hy + 3, 4, 4, "#ff8fab");
+  A(hx + 10, hy + 4, 2, 3, "#ffe4ec");
+
+  A(hx + 30, hy + 2, 6, 6, "#5a3550");
+  A(hx + 31, hy + 1, 4, 2, "#5a3550");
+  A(hx + 31, hy + 3, 4, 4, "#ff8fab");
+  A(hx + 32, hy + 4, 2, 3, "#ffe4ec");
+
+  // Medieval half-timbered walls + stone foundation
+  A(hx + 6, hy + 19, 32, 23, "#4a2c24");
+  A(hx + 7, hy + 20, 30, 17, "#fff4e4");
+  A(hx + 7, hy + 20, 2, 17, "#8c542e");
+  A(hx + 35, hy + 20, 2, 17, "#8c542e");
+  A(hx + 7, hy + 24, 30, 1, "#8c542e");
+  // Cobblestone foundation at bottom
+  A(hx + 7, hy + 37, 30, 4, "#9e9bad");
+  A(hx + 14, hy + 37, 1, 4, "#4d4b59");
+  A(hx + 29, hy + 37, 1, 4, "#4d4b59");
+
+  // Golden paw crest above doorway
+  A(hx + 20, hy + 21, 4, 3, "#f5b841");
+  A(hx + 19, hy + 20, 1, 1, "#f5b841");
+  A(hx + 21, hy + 19, 1, 1, "#f5b841");
+  A(hx + 23, hy + 19, 1, 1, "#f5b841");
+  A(hx + 24, hy + 20, 1, 1, "#f5b841");
+
+  // Cozy arched timber doorway
+  A(hx + 16, hy + 27, 12, 14, "#4a2c24");
+  A(hx + 17, hy + 28, 10, 13, "#3b2236");
+  A(hx + 18, hy + 27, 8, 1, "#3b2236");
+
+  // Mullioned warm window
+  A(hx + 9, hy + 26, 5, 5, "#4a2c24");
+  A(hx + 10, hy + 27, 3, 3, "#ffe98a");
+
+  // Cute sitting kitty next to the door with wagging tail
+  blit(SPR.kitty, hx + 29, hy + 33);
+  const tailWag = !calm && Math.floor(t / 280) % 2 === 0 ? 0 : 1;
+  A(hx + 36, hy + 37 - tailWag, 2, 2, "#5a3550");
+  A(hx + 37, hy + 35 - tailWag, 1, 2, "#ffb86c");
+
+  if (typeof enteringHouse !== "undefined" && enteringHouse > 0) {
+    const floatY = Math.round((50 - enteringHouse) * 0.25);
+    HEART.forEach((row, dy) =>
+      [...row].forEach((c, dx) => {
+        if (c === "X") A(hx + 20 + dx, hy - 4 - floatY + dy, 1, 1, "#ff5c8a");
+      })
+    );
   }
 }
 
-function drawEcho() {
+function drawEcho(camAx) {
   const n = echo.f.length, cur = (echo.i + n - 1) % n;
   for (let k = 5; k >= 1; k--) {
     if (n <= k * 4) continue;
     const f = echo.f[(cur - k * 4 + n * 10) % n];
     ctx.globalAlpha = 0.06 + (5 - k) * 0.03;
-    drawChar(SPR.echo, f.x, f.y, 1);
+    drawChar(SPR.echo, f.x, f.y, 1, camAx);
   }
   ctx.globalAlpha = 1;
   const f = echo.f[cur], p = echo.f[(cur + n - 1) % n];
-  const a = drawChar(SPR.echo, f.x, f.y, f.x < p.x ? -1 : 1);
+  const a = drawChar(SPR.echo, f.x, f.y, f.x < p.x ? -1 : 1, camAx);
   ring(a.ax - 1, a.ay - 1, 13, 13, "rgba(143,211,255,0.4)");
 }
 
 function updateHud() {
+  const total = score + levelScore;
+  scoreEl.textContent = "Score: " + total;
   lvlEl.textContent = (li + 1) + "/" + LV.length + " " + LV[li].n;
   endEl.hidden = !done;
-  if (done) infoEl.textContent = "You made it through every level.";
-  else if (rec) infoEl.textContent = "Recording " + (rec.length / 60).toFixed(1) + " s of " + MAXREC / 60 + " s. Press E to stop.";
-  else infoEl.textContent = LV[li].h + (recCount ? "  Echoes recorded: " + recCount + "." : "");
+  if (done) {
+    infoEl.textContent = "You reached every Cat House!";
+    finalScoreEl.textContent = "Final Score: " + total;
+  } else if (rec) {
+    infoEl.textContent = "Recording " + (rec.length / 60).toFixed(1) + " s of " + MAXREC / 60 + " s. Press E to return & loop.";
+  } else {
+    infoEl.textContent = LV[li].h + (recCount ? "  Echoes recorded: " + recCount + "." : "");
+  }
 }
 
 function render() {
   const t = calm ? 0 : performance.now();
   if (P.vx > 0) facing = 1; else if (P.vx < 0) facing = -1;
 
+  const maxCam = Math.max(0, W * T - 640);
+  const targetCam = Math.max(0, Math.min(maxCam, P.x + P.w / 2 - 250));
+  camX += (targetCam - camX) * 0.18;
+  const camAx = Math.round(camX / 2);
+
   ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(SPR.bg, 0, 0, 640, 384);
 
-  CLOUDS.forEach((c) => blit(c.s, ((c.x + (t * c.v) / 1000) % 400) - 60, c.y));
+  ctx.drawImage(SPR.sky, 0, 0, 640, 384);
+  const hillShift = Math.round(camAx * 0.3) % 320;
+  ctx.drawImage(SPR.hills, -hillShift * 2, 0, 1280, 384);
+
+  CLOUDS.forEach((c) => {
+    const cx = (((c.x - camAx * 0.2 + (t * c.v) / 1000) % 400) + 400) % 400 - 60;
+    blit(c.s, cx, c.y);
+  });
   SPARKLES.forEach(([x, y], i) => {
     ctx.globalAlpha = 0.2 + 0.8 * ((Math.sin(t / 450 + i * 1.9) + 1) / 2);
     A(x, y - 1, 1, 3, "#ffffff");
@@ -307,9 +563,15 @@ function render() {
   });
   ctx.globalAlpha = 1;
 
+  const cStart = Math.max(0, Math.floor(camX / T) - 2);
+  const cEnd = Math.min(W - 1, Math.ceil((camX + 640) / T) + 2);
+
   for (let r = 0; r < H; r++) {
-    for (let c = 0; c < W; c++) {
-      const tile = grid[r][c], ax = c * 16, ay = r * 16;
+    for (let c = cStart; c <= cEnd; c++) {
+      const tile = grid[r][c];
+      const ax = c * 16 - camAx;
+      const ay = r * 16;
+
       if (tile === "#") {
         blit(SPR.dirt[(c * 7 + r * 13) % 4], ax, ay);
         if (ch(c, r - 1) !== "#") {
@@ -322,20 +584,45 @@ function render() {
             else if (d === 5) blit(SPR.flowers[2], ax + 6, ay - 6);
           }
         }
-      } else if (tile === "^") blit(SPR.spikes, ax, ay);
-      else if (tile === "D") blit(doorsOpen ? SPR.doorOpen : ch(c, r + 1) === "D" ? SPR.door : SPR.doorLock, ax, ay);
-      else if (tile === "p") {
+      } else if (tile === "B") {
+        blit(SPR.brick, ax, ay);
+      } else if (tile === "?") {
+        blit(hitBlocks.has(c + "," + r) ? SPR.mysteryUsed : SPR.mystery, ax, ay);
+      } else if (tile === "|") {
+        blit(ch(c, r - 1) !== "|" ? SPR.pipeTop : SPR.pipeBody, ax, ay);
+      } else if (tile === "^") {
+        blit(SPR.spikes, ax, ay);
+      } else if (tile === "D") {
+        blit(doorsOpen ? SPR.doorOpen : ch(c, r + 1) === "D" ? SPR.door : SPR.doorLock, ax, ay);
+      } else if (tile === "p") {
         const pl = plates.find((p) => p.rect.x === c * T && p.rect.y === r * T + 24);
         blit(pl && pl.on ? SPR.plateDown : SPR.plateUp, ax, ay);
-      } else if (tile === "E") drawFlag(ax, ay, t);
+      } else if (tile === "E") {
+        drawCatHouse(ax, ay, t);
+      }
     }
   }
 
-  if (echo) drawEcho();
+  drawEnemies(t, camAx);
+  if (echo) drawEcho(camAx);
 
+  if (rec && recOrigin) {
+    const ox = Math.round(recOrigin.x / 2) - camAx;
+    const oy = Math.round(recOrigin.y / 2);
+    ctx.globalAlpha = 0.35;
+    blit(SPR.echo, ox, oy - 2);
+    ctx.globalAlpha = 1;
+    ring(ox - 1, oy - 1, 13, 13, "#6ee7ff");
+  }
+
+  if (typeof enteringHouse !== "undefined" && enteringHouse > 0) {
+    ctx.globalAlpha = Math.max(0, enteringHouse / 50);
+  }
   const blink = !calm && t % 3400 < 140;
-  const a = drawChar(blink ? SPR.heroBlink : SPR.hero, P.x, P.y, facing);
-  if (rec) {
+  const a = drawChar(blink ? SPR.heroBlink : SPR.hero, P.x, P.y, facing, camAx);
+  ctx.globalAlpha = 1;
+
+  if (rec && (!enteringHouse || enteringHouse <= 0)) {
     ring(a.ax - 2, a.ay - 2, 15, 15, "#ff8fab");
     if (Math.floor(t / 300) % 2 === 0) A(a.ax + 4, a.ay - 8, 3, 3, "#ff5c7a");
   }
@@ -343,7 +630,6 @@ function render() {
   updateHud();
 }
 
-// Scale the canvas by a whole number so pixels stay perfectly square.
 function fit() {
   const s = Math.max(1, Math.min(3, Math.floor((innerWidth - 56) / 320)));
   cv.style.width = 320 * s + "px";

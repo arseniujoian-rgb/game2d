@@ -1,13 +1,19 @@
-let li = 0;          // current level index
-let plates = [];     // pressure plates in the current level
-let done = false;    // true after the last level
+let li = 0;
+let plates = [];
+let done = false;
+let enteringHouse = 0;   // frames left while walking into the Cat House
+let houseTargetX = 0;
 const keys = {};
 
 function load(i) {
   li = i;
   grid = LV[i].m;
+  W = grid[0].length;
   plates = [];
   doorsOpen = false;
+  levelScore = 0;
+  enteringHouse = 0;
+  hitBlocks.clear();
   resetEcho();
   grid.forEach((row, r) =>
     [...row].forEach((c, x) => {
@@ -15,16 +21,25 @@ function load(i) {
       if (c === "p") plates.push({ on: false, rect: { x: x * T, y: r * T + 24, w: T, h: 8 } });
     })
   );
+  spawnEnemies(grid);
   respawn();
+  camX = Math.max(0, Math.min(Math.max(0, W * T - 640), P.x + P.w / 2 - 250));
 }
 
 function die() {
   cancelRec();
+  levelScore = 0;
+  enteringHouse = 0;
+  hitBlocks.clear();
+  spawnEnemies(grid);
   respawn();
 }
 
 function nextLevel() {
   cancelRec();
+  score += levelScore;
+  levelScore = 0;
+  enteringHouse = 0;
   if (li + 1 < LV.length) load(li + 1);
   else done = true;
 }
@@ -32,26 +47,40 @@ function nextLevel() {
 function update() {
   if (done) return;
 
+  // Walk smoothly into the Cat House doorway before advancing
+  if (enteringHouse > 0) {
+    enteringHouse--;
+    P.x += (houseTargetX - P.x) * 0.15;
+    P.vx = 1;
+    if (enteringHouse <= 0) nextLevel();
+    return;
+  }
+
   const eb = echoStep();
 
-  // Plates are pressed by the player or the echo; doors need all plates pressed.
   plates.forEach((p) => (p.on = ov(P, p.rect) || (eb && ov(eb, p.rect))));
   doorsOpen = plates.length > 0 && plates.every((p) => p.on);
 
-  // A closing door crushes the player.
   if (hit(P.x, P.y, P.w, P.h)) return die();
 
+  const prevY = P.y;
   updatePlayer(keys, eb);
   recordFrame();
+  updateEnemies(prevY);
 
-  if (onSpike(P)) return die();
-  if (eb && onSpike(eb)) echoLoopReset();
+  // Falling into a Mario pit kills the player (or resets the echo)
+  if (P.y > H * T || onSpike(P)) return die();
+  if (eb && (eb.y > H * T || onSpike(eb))) echoLoopReset();
 
-  let win = false;
+  // Check if player reached the Cat House entrance
   tiles(P, (t, c, r) => {
-    if (t === "E" && ov(P, { x: c * T + 4, y: r * T + 4, w: T - 8, h: T - 8 })) win = true;
+    if (t === "E" && ov(P, { x: c * T + 4, y: r * T + 4, w: T - 8, h: T - 8 })) {
+      enteringHouse = 50;
+      houseTargetX = c * T + 5;
+      levelScore += 250;
+      popups.push({ x: c * T + 16, y: r * T - 24, text: "+250", t: 45 });
+    }
   });
-  if (win) nextLevel();
 }
 
 // ---- Input ----
@@ -65,8 +94,9 @@ addEventListener("keydown", (e) => {
     keys.jump = true;
   }
   if (e.repeat) return;
-  if (k === "KeyE" && !done) rec ? stopRec() : startRec();
+  if (k === "KeyE" && !done && enteringHouse === 0) rec ? stopRec() : startRec();
   if (k === "KeyR") {
+    if (done) score = 0;
     load(done ? 0 : li);
     done = false;
   }

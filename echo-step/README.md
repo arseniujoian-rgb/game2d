@@ -43,6 +43,7 @@ echo-step/
 ├── index.html
 ├── style.css
 ├── src/
+│   ├── enemies.js     # all enemies
 │   ├── main.js        # game loop and input
 │   ├── render.js      # all drawing (sky, tiles, characters, HUD)
 │   ├── player.js      # movement and physics
@@ -52,7 +53,7 @@ echo-step/
 └── README.md
 ```
 
-The scripts are loaded in order from `index.html` (`levels`, `collision`, `player`, `echo`, `render`, `main`), because each file uses things defined in the ones before it.
+The scripts are loaded in order from `index.html` (`enemies`,`levels`, `collision`, `player`, `echo`, `render`, `main`), because each file uses things defined in the ones before it.
 
 ## Adding a level
 

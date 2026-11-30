@@ -13,7 +13,10 @@
   <main>
     <header>
       <h1>Echo Step</h1>
-      <span id="lvl"></span>
+      <div class="hud-badges">
+        <span id="score">Score: 0</span>
+        <span id="lvl"></span>
+      </div>
     </header>
 
     <div class="stage">
@@ -21,9 +24,10 @@
       <div id="end" hidden>
         <b>You did it!</b>
         <span>Every level is cleared. Press R to play again.</span>
+        <span id="final-score"></span>
       </div>
     </div>
-
+ 
     <p id="info" class="panel"></p>
 
     <p class="keys">
@@ -32,13 +36,13 @@
       <span><kbd>E</kbd> record or stop</span>
       <span><kbd>R</kbd> restart</span>
     </p>
-  </main>
-
-  <!-- Ordinea contează: fiecare fișier folosește variabile/funcții din cele de deasupra -->
+  </main>  
+ 
   <script src="src/levels.js"></script>
   <script src="src/collisions.js"></script>
   <script src="src/player.js"></script>
   <script src="src/echo.js"></script>
+  <script src="src/enemies.js"></script>
   <script src="src/render.js"></script>
   <script src="src/main.js"></script>
 </body>

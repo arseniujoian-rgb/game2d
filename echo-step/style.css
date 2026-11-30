@@ -108,3 +108,27 @@ kbd {
   border: 2px solid var(--plum);
   border-bottom-width: 4px;
 }
+
+.hud-badges {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}   
+
+#lvl, #score {
+  padding: 2px 12px;
+  background: var(--mint);
+  border: 3px solid var(--plum);
+  box-shadow: 3px 3px 0 var(--pink-soft);
+}
+
+#score {
+  background: #fff0a0;
+  font-weight: 600;
+}
+
+#final-score {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--plum);
+}

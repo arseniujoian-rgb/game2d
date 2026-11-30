@@ -9,8 +9,6 @@ function respawn() {
   jumpBuf = 0;
 }
 
-// Move the player along one axis ("x" or "y"), pixel by pixel,
-// stopping at the first solid tile. Returns true if it hit something.
 function movePlayerAxis(axis) {
   let rem = axis === "x" ? P.vx : P.vy;
   const sign = Math.sign(rem);
@@ -26,11 +24,9 @@ function movePlayerAxis(axis) {
   return false;
 }
 
-// eb = the echo's box this frame (or null). The echo is a one-way platform.
 function updatePlayer(keys, eb) {
   P.vx = ((keys.right ? 1 : 0) - (keys.left ? 1 : 0)) * SPEED;
 
-  // Coyote time: you can still jump for 6 frames after leaving a ledge.
   P.coy = P.on ? 6 : P.coy - 1;
   if (jumpBuf > 0 && P.coy > 0) {
     P.vy = JUMP;
@@ -39,7 +35,6 @@ function updatePlayer(keys, eb) {
   }
   jumpBuf--;
 
-  // Releasing jump early cuts the jump short.
   if (!keys.jump && P.vy < -3) P.vy = -3;
   P.vy = Math.min(P.vy + GRAVITY, 12);
 
@@ -63,4 +58,6 @@ function updatePlayer(keys, eb) {
     P.vy = 0;
     P.on = true;
   }
+
+  checkChests(P);
 }

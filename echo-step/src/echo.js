@@ -1,16 +1,17 @@
-const MAXREC = 600;  // max recording length in frames (10 s at 60 fps)
+const MAXREC = 600;   // max recording length in frames (10 s at 60 fps)
 
-let echo = null;     // { f: [{x, y}, ...], i: current frame index }
-let rec = null;      // array of frames while recording, otherwise null
-let recCount = 0;    // how many echoes the player has recorded in this level
+let echo = null;      // { f: [{x, y}, ...], i: current frame index }
+let rec = null;       // array of frames while recording, otherwise null
+let recOrigin = null; // { x, y } exact position where the player pressed E
+let recCount = 0;     // how many echoes recorded in this level
 
 function resetEcho() {
   echo = null;
   rec = null;
+  recOrigin = null;
   recCount = 0;
 }
 
-// Returns the echo's box for this frame and advances its loop.
 function echoStep() {
   if (!echo) return null;
   const f = echo.f[echo.i];
@@ -18,31 +19,39 @@ function echoStep() {
   return { x: f.x, y: f.y, w: 22, h: 22 };
 }
 
-// Used when the echo touches spikes: its loop starts over.
 function echoLoopReset() {
   if (echo) echo.i = 0;
 }
 
 function startRec() {
-  respawn();
-  rec = [];
+  recOrigin = { x: P.x, y: P.y };
+  rec = [{ x: P.x, y: P.y }];
 }
 
 function stopRec() {
-  // Ignore accidental very short recordings.
-  if (rec && rec.length > 20) {
+  // Acceptă și înregistrări scurte (ex. sărituri rapide în aer)
+  if (rec && rec.length > 5) {
     echo = { f: rec, i: 0 };
     recCount++;
   }
+  if (recOrigin) {
+    P.x = recOrigin.x;
+    P.y = recOrigin.y;
+    P.vx = 0;
+    P.vy = 0;
+    P.on = false;
+    P.coy = 0;
+    jumpBuf = 0;
+  }
   rec = null;
-  respawn();
+  recOrigin = null;
 }
 
 function cancelRec() {
   rec = null;
+  recOrigin = null;
 }
 
-// Call once per frame after the player has moved.
 function recordFrame() {
   if (!rec) return;
   rec.push({ x: P.x, y: P.y });
