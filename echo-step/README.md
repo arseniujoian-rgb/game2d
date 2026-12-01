@@ -37,4 +37,6 @@ Live demo, once GitHub Pages is enabled for this repository: https://arseniujoia
 - Score and a MM:SS timer per level, plus the total time at the end.
 - No dependencies and no build step.
 
-## Getting started
+## Warning
+
+AI usage for design and sound
